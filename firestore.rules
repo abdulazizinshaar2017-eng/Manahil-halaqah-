@@ -1,0 +1,51 @@
+rules_version = '2';
+// Manahil Quran Halaqa — who may read and write what.
+// Replace YOUR-ADMIN-EMAIL@gmail.com with the administrator email(s) from config.js (lower case).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signed()   { return request.auth != null; }
+    function owner()    { return signed() && request.auth.token.email != null
+                                 && request.auth.token.email.lower() in ['your-admin-email@gmail.com']; }
+    function hasStaff() { return signed() && exists(/databases/$(database)/documents/staff/$(request.auth.uid)); }
+    function st()       { return get(/databases/$(database)/documents/staff/$(request.auth.uid)).data; }
+    function admin()    { return owner() || (hasStaff() && st().role == 'admin'); }
+    function allCls()   { return admin() || (hasStaff() && st().role == 'supervisor'); }
+    function teaches(c) { return hasStaff() && st().role == 'teacher' && c in st().get('classes', []); }
+    function canCls(c)  { return allCls() || teaches(c); }
+    function stuOk(d)   { return canCls(d.get('cls', '')) || (d.get('cls', '') == 'removed' && canCls(d.get('prevCls', ''))); }
+
+    // Sign-in profiles: each person writes their own; the administration can read them to assign access.
+    match /users/{uid} {
+      allow read:  if signed() && (request.auth.uid == uid || admin());
+      allow write: if signed() && request.auth.uid == uid;
+    }
+    // Staff access list and centre-wide setup: everyone signed in reads, only the administration writes.
+    match /staff/{uid}   { allow read: if signed(); allow write: if admin(); }
+    match /classes/{id}  { allow read: if signed(); allow write: if admin(); }
+    match /meta/{id}     { allow read: if signed(); allow write: if admin(); }
+
+    // Students: a teacher reads and writes only the students of their own halaqa(s).
+    match /students/{id} {
+      allow read:   if stuOk(resource.data);
+      allow create: if stuOk(request.resource.data);
+      allow update: if stuOk(resource.data) && stuOk(request.resource.data);
+      allow delete: if admin();
+    }
+    // Daily records, tests and discipline carry the halaqa in "cls".
+    match /rec/{id} {
+      allow read, delete: if canCls(resource.data.get('cls', ''));
+      allow create:       if canCls(request.resource.data.get('cls', ''));
+      allow update:       if canCls(resource.data.get('cls', '')) && canCls(request.resource.data.get('cls', ''));
+    }
+    match /exams/{id} {
+      allow read, delete: if canCls(resource.data.get('cls', ''));
+      allow create:       if canCls(request.resource.data.get('cls', ''));
+      allow update:       if canCls(resource.data.get('cls', '')) && canCls(request.resource.data.get('cls', ''));
+    }
+    match /disc/{id} {
+      allow read, delete: if canCls(resource.data.get('cls', ''));
+      allow create:       if canCls(request.resource.data.get('cls', ''));
+      allow update:       if canCls(resource.data.get('cls', '')) && canCls(request.resource.data.get('cls', ''));
+    }
+  }
+}

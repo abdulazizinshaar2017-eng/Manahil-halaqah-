@@ -1,0 +1,6 @@
+{
+  "indexes": [
+    { "collectionGroup": "rec", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "cls", "order": "ASCENDING" }, { "fieldPath": "date", "order": "ASCENDING" } ] }
+  ],
+  "fieldOverrides": []
+}
