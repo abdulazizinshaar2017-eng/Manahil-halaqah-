@@ -539,6 +539,13 @@ html,body{max-width:100%;overflow-x:hidden}@supports(overflow:clip){html,body{ov
 .lockc{max-width:560px;margin:8vh auto;text-align:center;padding:30px 24px}.lockc img{width:110px;height:110px;border-radius:50%}.lockc h1{margin:14px 0 6px}
 body.locked .nav button:not([data-tab="home"]),body.locked .clsw,body.locked .navsec{display:none!important}
 @media(max-width:760px){.steps{grid-template-columns:1fr}.idchip{display:none}}
+/* practice mode */
+#demobar{position:sticky;top:0;z-index:80;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 16px;background:repeating-linear-gradient(135deg,#c9a227 0 14px,#d8b443 14px 28px);color:#2c070e;font-size:14px}
+#demobar b{font-size:15px}#demobar span{flex:1 1 220px}
+#demobar .btn{min-height:34px}
+.btn.danger{color:#a11d2f;border-color:#efc4ca}.btn.danger:hover{background:#fbe3e6}
+.cedit{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+@media(max-width:760px){#demobar{padding:6px 10px;font-size:12.5px}#demobar span{display:none}}
 
 #gate{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:20px;overflow:auto;background:radial-gradient(1200px 600px at 20% -10%,#7a1a2a 0%,transparent 60%),linear-gradient(160deg,#4a0d18,#2a0710);font-family:Figtree,Amiri,system-ui,sans-serif}
 #gate.hide{display:none}
@@ -680,6 +687,8 @@ const I18N = {
   setAdminOnly:["Juz test marks and deductions are set by the administration.","درجات اختبار الجزء والخصومات تحددها الإدارة."],
   myPortal:["My halaqa portal","بوابة حلقتي"],
   bkT:["Backup & move data","النسخ الاحتياطي ونقل البيانات"], bkP:["Download every record (students, classes, lessons, tests, discipline) as one file, or load such a file — for example to move the system to your own website.","نزّل كل السجلات (الطلاب والحلقات والدروس والاختبارات والانضباط) في ملف واحد، أو حمّل ملفًا كهذا — مثلًا لنقل النظام إلى موقعك الخاص."], bkOut:["Download backup","تنزيل نسخة احتياطية"], bkIn:["Load backup…","تحميل نسخة احتياطية…"], bkWork:["Preparing the backup…","جارٍ تجهيز النسخة…"], bkDone:["Backup downloaded — {n} records.","تم التنزيل — {n} سجلًا."], bkBad:["This is not a Manahil halaqa backup file","هذا ليس ملف نسخة احتياطية لنظام الحلقات"], bkAsk:["Load this backup? Records with the same id will be replaced.","تحميل هذه النسخة؟ ستُستبدل السجلات ذات المعرّف نفسه."], bkProg:["Loading {n} of {t}…","جارٍ التحميل {n} من {t}…"], bkDone2:["{n} records loaded.","تم تحميل {n} سجلًا."], signOut:["Sign out","تسجيل الخروج"],
+  editCls:["Edit","تعديل"], delCls:["Delete class","حذف الحلقة"], cancel:["Cancel","إلغاء"], clsSaved:["Saved — {n}","تم الحفظ — {n}"], clsDeleted:["Deleted — {n}","تم الحذف — {n}"], delClsQ:["Delete {n}? This cannot be undone.","حذف {n}؟ لا يمكن التراجع عن ذلك."], delClsHas:["This class still has {n} students — move or remove them first.","في هذه الحلقة {n} طالبًا — انقلهم أو احذفهم أولًا."], delClsLast:["You need at least one class.","يجب أن تبقى حلقة واحدة على الأقل."],
+  demoTry:["Practice in demo mode","تدرّب في الوضع التجريبي"], demoBar:["Practice mode","وضع التدريب"], demoBar2:["Sample students only — nothing here touches the real records.","طلاب تجريبيون فقط — لا شيء هنا يمسّ السجلات الحقيقية."], demoReset:["Reset demo","إعادة ضبط التجربة"], demoExit:["Exit practice","الخروج من التدريب"], demoResetQ:["Start the practice halaqa again from the beginning?","إعادة حلقة التدريب من البداية؟"], qaDemo:["Practice (demo)","التدريب (تجريبي)"],
   pdfFail:["PDF could not be saved here.","تعذّر حفظ ملف PDF هنا."], pdfWork:["Preparing PDF…","جارٍ إعداد ملف PDF…"]
 };
 
@@ -818,7 +827,8 @@ const qLines=ids=>Math.round(ids.reduce((t,i)=>t+linesOf(i),0)*10)/10;
 
 /* ================= storage (shared db, with on-device fallback) ================= */
 let DB=null,DL=null,USER=null;
-const LS_KEY="mnh-halaqa-v3";
+const DEMO=(()=>{try{return sessionStorage.getItem("mnh-demo")==="1"}catch(e){return false}})();
+const LS_KEY=DEMO?"mnh-halaqa-demo":"mnh-halaqa-v3";
 const local={data:(()=>{try{return JSON.parse(localStorage.getItem(LS_KEY))||{}}catch(e){return{}}})(),subs:[],
  save(){try{localStorage.setItem(LS_KEY,JSON.stringify(this.data))}catch(e){}},
  fire(col){for(const s of this.subs)if(s.col===col)s.run()}};
@@ -850,7 +860,7 @@ let tab="home",date=todayStr(),sess=(()=>{const h=new Date().getHours();return h
 let unRec=null;
 const SESS=[["m","morning","06:00–10:00"],["a","afternoon","10:00–14:00"],["e","evening","14:00–18:00"]];
 const ATT=["","P","A","L","E"];
-let ALLSTU=[],GONE=[],CLASSES={},CUR=(()=>{try{return localStorage.getItem("mnh-cls")||"abubakar"}catch(e){return"abubakar"}})();
+let ALLSTU=[],GONE=[],CLASSES={},CUR=(()=>{try{return localStorage.getItem((sessionStorage.getItem("mnh-demo")==="1")?"mnh-cls-demo":"mnh-cls")||((sessionStorage.getItem("mnh-demo")==="1")?"demo":"abubakar")}catch(e){return"abubakar"}})();
 const BASECLS={abubakar:{name:"Halaqat Abubakar Siddiq RA",ar:"حلقة أبي بكر الصديق رضي الله عنه",teacher:"Ustadh Abdiaziz & Ustadh Mukhtar",teacherAr:"الأستاذ عبد العزيز والأستاذ مختار"}};
 const TNAME={abdiaziz:"عبد العزيز",abdulaziz:"عبد العزيز",mukhtar:"مختار",mohamed:"محمد",muhammad:"محمد",ahmed:"أحمد",abdullahi:"عبد الله",abdullah:"عبد الله",abdirahman:"عبد الرحمن",abdiqani:"عبد الغني",hassan:"حسن",hussein:"حسين",ali:"علي",omar:"عمر",umar:"عمر",yusuf:"يوسف",ibrahim:"إبراهيم",ismail:"إسماعيل",osman:"عثمان",uthman:"عثمان",abubakar:"أبو بكر",khalif:"خليف",noor:"نور",nur:"نور",farah:"فارح",adan:"آدم",aden:"آدم",fatuma:"فاطمة",fatima:"فاطمة",khadija:"خديجة",amina:"آمنة",maryam:"مريم",halima:"حليمة",zainab:"زينب",asha:"عائشة",aisha:"عائشة",hafsa:"حفصة",sumaya:"سمية",ruqiya:"رقية",shadia:"شادية",mustafa:"مصطفى",salim:"سالم",said:"سعيد",abdi:"عبدي",bashir:"بشير",nasir:"ناصر",yahya:"يحيى",zakaria:"زكريا",sheikh:"الشيخ",sh:"الشيخ",ustadh:"الأستاذ",ustaz:"الأستاذ",ustadha:"الأستاذة",ustaza:"الأستاذة",mr:"الأستاذ",mrs:"الأستاذة",ms:"الأستاذة"};
 const arName=t=>String(t||"").split(/(\s*(?:&|\band\b|,)\s*)/i).map(p=>/^\s*(?:&|and|,)\s*$/i.test(p)?" و":p.split(/\s+/).map(w=>TNAME[w.toLowerCase().replace(/[.]/g,"")]||w).join(" ")).join("").replace(/ و\s*/g," و").trim();
@@ -861,9 +871,9 @@ const homeCls=s=>s.cls==="removed"?(s.prevCls||"abubakar"):(s.cls||"abubakar");
 const inCls=s=>!!s&&s.cls!=="removed"&&homeCls(s)===CUR;
 const exIn=e=>inCls(stuById(e.sid));
 function applyStudents(){STU=ALLSTU.filter(inCls).sort((a,b)=>a.adm<b.adm?-1:1);GONE=ALLSTU.filter(s=>s.cls==="removed"&&homeCls(s)===CUR).sort((a,b)=>(b.removedOn||"")>(a.removedOn||"")?1:-1)}
-function clsIds(){const ids=new Set(["abubakar",...Object.keys(CLASSES)]);for(const s of (typeof RAWSTU!=="undefined"?RAWSTU:ALLSTU))if(s.cls&&s.cls!=="removed")ids.add(s.cls);return[...ids].filter(id=>typeof allowedCls!=="function"||allowedCls(id))}
+function clsIds(){const ids=new Set([DEMO?"demo":"abubakar",...Object.keys(CLASSES)]);for(const s of (typeof RAWSTU!=="undefined"?RAWSTU:ALLSTU))if(s.cls&&s.cls!=="removed")ids.add(s.cls);return[...ids].filter(id=>typeof allowedCls!=="function"||allowedCls(id))}
 function fillClsSel(){const el=$("#cls");if(!el)return;el.innerHTML=clsIds().map(id=>`<option value="${esc(id)}"${id===CUR?" selected":""}>${esc(LANG==="ar"?clsOf(id).ar:clsOf(id).name)}</option>`).join("")}
-function switchCls(id,go){CUR=id;try{localStorage.setItem("mnh-cls",id)}catch(e){}applyStudents();fillClsSel();q="";REP.built=null;navCls();if(go){tab=go;tabs()}else render()}
+function switchCls(id,go){CUR=id;try{localStorage.setItem(DEMO?"mnh-cls-demo":"mnh-cls",id)}catch(e){}applyStudents();fillClsSel();q="";REP.built=null;navCls();if(go){tab=go;tabs()}else render()}
 function navCls(){const n=$("#navcls");if(n)n.textContent=LANG==="ar"?C().ar:C().name}
 const stuById=id=>STU.find(s=>s.id===id)||ALLSTU.find(s=>s.id===id);
 const SECS=[["les","lesson","الدرس","#2f6b4f"],["con","connection","الربط","#2f4a9a"],["rev","revision","المراجعة","#c79b45"]];
@@ -1255,7 +1265,7 @@ function splitWords(root){/* each Arabic word as its own box keeps spacing and o
  for(const n of nodes){const t=n.nodeValue;if(!t.trim()||!/[\u0600-\u06FF]/.test(t))continue;const f=document.createDocumentFragment();
   t.split(/(\s+)/).forEach(p=>{if(!p)return;if(/^\s+$/.test(p)){f.appendChild(document.createTextNode(" "));return}const sp=document.createElement("span");sp.style.display="inline-block";sp.textContent=p;f.appendChild(sp)});n.parentNode.replaceChild(f,n)}}
 let WM=null;const wmImg=()=>WM||(WM=new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=IMG.crest}));
-async function savePdf(src,name){if(!DL){toast(T("pdfFail"));return}toast(T("pdfWork"));
+async function savePdf(src,name){toast(T("pdfWork"));
  const holder=document.createElement("div");holder.style.cssText="position:absolute;left:0;top:0;width:794px;z-index:-1;direction:ltr;background:#fff";
  const el=src.cloneNode(true);el.classList.add("nowm");el.style.transform="none";el.style.minHeight="0";holder.appendChild(el);document.body.appendChild(holder);splitWords(el);
  try{await loadLibs();await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
@@ -1271,7 +1281,7 @@ async function savePdf(src,name){if(!DL){toast(T("pdfFail"));return}toast(T("pdf
   else{let y=0,first=true;while(y<cv.height-4){let cut=y+pageH;if(cut<cv.height){const ok=breaks.filter(b=>b>y+pageH*.5&&b<=y+pageH);if(ok.length)cut=ok[ok.length-1]}else cut=cv.height;
    const c=page(cv,y,cut-y);
    const top=first?0:8;if(!first)pdf.addPage();first=false;pdf.addImage(c.toDataURL("image/jpeg",.92),"JPEG",0,top,PW,c.height/pxmm);y=cut}}
-  await DL.save({filename:name,data:pdf.output("blob")});toast("PDF ✓")}
+  await saveBlob(name,pdf.output("blob"));toast("PDF ✓")}
  catch(e){holder.remove();console.error(e);if(e&&e.code==="declined")return;toast(T("pdfFail"))}}
 /* scale report pages to fit the screen (PDF uses an unscaled copy) */
 function fitPapers(){document.querySelectorAll(".paperwrap .paper").forEach(p=>{const box=p.parentElement,wrap=box.closest(".paperwrap");const avail=wrap.clientWidth-24;const k=Math.min(1,avail/794);p.style.transformOrigin="top left";p.style.transform=k<1?`scale(${k})`:"none";box.style.direction="ltr";box.style.width=794*k+"px";box.style.height=p.offsetHeight*k+"px";box.style.margin="0 auto"})}
@@ -1296,7 +1306,7 @@ function rDash(){if(locked()){rLocked();return}const v=$("#v-dash");if(!v)return
  const due=STU.filter(s=>s.st?.testDue),noSyl=STU.filter(s=>!s.syl),recent=[...EXAMS].filter(e=>e.done&&exIn(e)).sort((a,b)=>(b.finishedOn||b.date)>(a.finishedOn||a.date)?1:-1).slice(0,5);
  const curS=(()=>{const t=nowMin(),c=SESSM.find(([,a,b])=>t>=a&&t<b);return c?c[0]:null})(),present=curS?STU.filter(s=>["P","L"].includes((RECS[s.id]?.att||{})[curS])).length:0;
  const need=STU.filter(s=>{const r=RECS[s.id]||recFor(s.id);return["les","con","rev"].some(k=>r[k]?.carried||["rp","nc","nr"].includes(r[k]?.st))}).slice(0,8);
- const QA=[["att","clip","qaAtt"],["allP","check","qaAllP"],["sheet","sheetI","qaSheet"],["test","test","qaTest"],["week","chart","qaWeek"],["month","chart","qaMonth"],["list","pdf","qaList"],["disc","star","qaDisc"],["add","plus","qaAdd"],["cls","users","qaCls"]];
+ const QA=[["att","clip","qaAtt"],["allP","check","qaAllP"],["sheet","sheetI","qaSheet"],["test","test","qaTest"],["week","chart","qaWeek"],["month","chart","qaMonth"],["list","pdf","qaList"],["disc","star","qaDisc"],["demo","test","qaDemo"],["add","plus","qaAdd"],["cls","users","qaCls"]];
  v.innerHTML=`<div class="crumb"><button class="btn sm" data-tab="home">← ${esc(T("tHome"))}</button><span class="note">${esc(T("tClsDash"))}</span></div><section class="hero"><div><div class="greet">${esc(T("greet"))}, ${esc((tch(C())||"").split(/&| و/)[0].trim())}</div><h1>${esc(LANG==="ar"?C().ar:C().name)}</h1>
  <div class="sub">${esc(fmtDate(todayStr()))}${hijri(new Date())?" · "+esc(hijri(new Date())):""}</div></div><div class="clock"><b id="clk">--:--</b><span id="clks"></span></div></section>
  <div class="kpis">${[[n,"kStu"],[curS?`${present}/${n}`:"—","kPresent"]].map(([b,k])=>`<div class="kpi"><b>${b}</b><span>${esc(T(k))}</span></div>`).join("")}${(()=>{const o=secTot(STU);return kpiFrac(o.les,T("kLesC"))+kpiFrac(o.con,T("kConC"))+kpiFrac(o.rev,T("kRevC"))})()}${[[rp,"kRep"],[due.length,"kDue"],[pf.length?Math.round(pf.reduce((a,b)=>a+b)/pf.length)+"%":"—","kPerf"]].map(([b,k])=>`<div class="kpi"><b>${b}</b><span>${esc(T(k))}</span></div>`).join("")}</div>
@@ -1314,6 +1324,7 @@ function quickAction(k,b){const cur=()=>{const t=nowMin(),c=SESSM.find(([,a,z])=
  if(k==="allP"){sess=cur();for(const s of STU){const r=RECS[s.id]||recFor(s.id);RECS[s.id]=r;if(!r.att[sess]){r.att[sess]="P";autoAbsent(r);saveRec(s.id)}}toast(T("markAll")+" · "+T(SESS.find(x=>x[0]===sess)[1]));rDash();return}
  if(k==="sheet"){tab="sheet";tabs();return}
  if(k==="disc"){tab="disc";tabs();return}
+ if(k==="demo"){DEMO?demoLeave():demoEnter();return}
  if(k==="staff"){tab="staff";tabs();return}
  if(k==="cls"){tab="cls";tabs();return}
  if(k==="newcls"){tab="cls";tabs();setTimeout(()=>{const d=document.querySelector("#v-cls .addst");if(d){d.open=true;d.scrollIntoView({behavior:"smooth"});$("#ncN")?.focus()}},200);return}
@@ -1331,7 +1342,7 @@ function rHome(){if(locked()){rLocked();return}const v=$("#v-home");if(!v)return
  const per=ids.map(id=>({id,c:clsOf(id),x:clsStats(id)})),tot=per.reduce((a,p)=>({n:a.n+p.x.n,pres:a.pres+p.x.pres,marked:a.marked+p.x.marked,cl:a.cl+p.x.cl,due:a.due+p.x.due}),{n:0,pres:0,marked:0,cl:0,due:0});
  const pf=[];for(const s of all){const r=RECS[s.id];if(r){const p=perf(r);if(p!=null)pf.push(p)}}
  const due=all.filter(s=>s.st?.testDue),recent=[...EXAMS].filter(e=>e.done).sort((a,b)=>(b.finishedOn||b.date)>(a.finishedOn||a.date)?1:-1).slice(0,6),max=Math.max(1,...per.map(p=>p.x.n));
- const QA=[["cls","users","qaCls"],...(ME.role==="admin"?[["newcls","plus","newCls"],["staff","shield","tStaff"]]:[]),["opencur","sheetI","qaSheet"],["list","pdf","qaList"],["week","chart","qaWeek"],["month","chart","qaMonth"],["test","test","qaTest"],["add","plus","qaAdd"]];
+ const QA=[["demo","test","qaDemo"],["cls","users","qaCls"],...(ME.role==="admin"?[["newcls","plus","newCls"],["staff","shield","tStaff"]]:[]),["opencur","sheetI","qaSheet"],["list","pdf","qaList"],["week","chart","qaWeek"],["month","chart","qaMonth"],["test","test","qaTest"],["add","plus","qaAdd"]];
  v.innerHTML=`<section class="hero"><div><div class="greet">${esc(T("greet"))}${ME.name&&ME.role!=="admin"?" · "+esc(ME.name):""}</div><h1>${ME.role==="teacher"?esc(T("myPortal"))+" · "+esc(ME.cls.map(id=>LANG==="ar"?clsOf(id).ar:clsOf(id).name).join("، ")):esc(T("centre"))+" · "+esc(T("quranSec"))}</h1>
  <div class="sub">${esc(fmtDate(todayStr()))}${hijri(new Date())?" · "+esc(hijri(new Date())):""}</div></div><div class="clock"><b id="clk">--:--</b><span id="clks"></span></div></section>
  <div class="kpis">${[[ids.length,"kClasses"],[tot.n,"kAllStu"],[k?`${tot.pres}/${tot.n}`:"—","kPresent"]].map(([b,l])=>`<div class="kpi"><b>${b}</b><span>${esc(T(l))}</span></div>`).join("")}${(()=>{const o=secTot(ALLSTU.filter(s=>s.cls!=="removed"));return kpiFrac(o.les,T("kLesC"))+kpiFrac(o.con,T("kConC"))+kpiFrac(o.rev,T("kRevC"))})()}${[[tot.due,"kDue"],[pf.length?Math.round(pf.reduce((a,b)=>a+b)/pf.length)+"%":"—","kPerf"]].map(([b,l])=>`<div class="kpi"><b>${b}</b><span>${esc(T(l))}</span></div>`).join("")}</div>
@@ -1354,16 +1365,32 @@ function clsStats(id){const st=ALLSTU.filter(s=>s.cls!=="removed"&&homeCls(s)===
  let pres=0,marked=0,cl=0,pf=[];const ST=secTot(st);for(const s of st){const r=RECS[s.id];if(!r)continue;if(today&&k){const a=(r.att||{})[k];if(a)marked++;if(a==="P"||a==="L")pres++}if(r.les?.st==="ok")cl++;const p=perf(r);if(p!=null)pf.push(p)}
  const due=st.filter(s=>s.st?.testDue).length,noSyl=st.filter(s=>!s.syl).length,juz=st.filter(s=>s.st).map(s=>s.st.juz),tests=EXAMS.filter(e=>e.done&&st.some(s=>s.id===e.sid));
  return{n:st.length,pres,marked,k,cl,ST,due,noSyl,perf:pf.length?Math.round(pf.reduce((a,b)=>a+b)/pf.length):null,juzMin:juz.length?Math.min(...juz):null,juzMax:juz.length?Math.max(...juz):null,pass:tests.filter(e=>e.pass).length,tests:tests.length}}
+let EDITCLS=null;
 function rCls(){if(locked()){rLocked();return}const v=$("#v-cls"),ids=clsIds();
  v.innerHTML=`<div class="top"><div><h1>${esc(T("clsTitle"))}</h1><div class="sub">${esc(T("clsSub"))}</div></div></div>
  <div class="cgrid">${ids.map(id=>{const c=clsOf(id),x=clsStats(id),on=id===CUR;return`<section class="card ccard${on?" on":""}">
  <div class="ch"><div><h2>${esc(LANG==="ar"?c.ar:c.name)}</h2><div class="note ar" style="font-size:16px">${esc(LANG==="ar"?c.name:c.ar)}</div><div class="note">${esc(T("teacher"))}: ${esc(tch(c)||"—")}</div></div>${on?`<span class="badge">${esc(T("current"))}</span>`:""}</div>
  <div class="cst">${[[x.n,T("kStu")],[x.k?`${x.pres}/${x.n}`:"—",T("kPresent")],[x.cl,T("kCleared")],[x.due,T("kDue")],[x.perf==null?"—":x.perf+"%",T("kPerf")],[x.juzMin==null?"—":(x.juzMin===x.juzMax?x.juzMin:`${x.juzMin}–${x.juzMax}`),T("juzRange")]].map(([b,l])=>`<div><b>${b}</b><span>${esc(l)}</span></div>`).join("")}</div>
  ${x.noSyl?`<div class="note" style="margin-top:6px">${x.noSyl} ${esc(T("noSylN"))}</div>`:""}${x.tests?`<div class="note">${esc(T("testsPassed",{p:x.pass,t:x.tests}))}</div>`:""}
- <div class="acts" style="margin-top:12px"><button class="btn pri sm" data-opencls="${esc(id)}" data-to="dash">${esc(T("openCls"))}</button><button class="btn sm" data-opencls="${esc(id)}" data-to="sheet">${esc(T("qaSheet"))}</button><button class="btn sm" data-opencls="${esc(id)}" data-to="syl">${esc(T("tSyl"))}</button><button class="btn sm" data-opencls="${esc(id)}" data-to="list">${svg("pdf")}${esc(T("qaList"))}</button></div></section>`}).join("")}</div>
+ <div class="acts" style="margin-top:12px"><button class="btn pri sm" data-opencls="${esc(id)}" data-to="dash">${esc(T("openCls"))}</button><button class="btn sm" data-opencls="${esc(id)}" data-to="sheet">${esc(T("qaSheet"))}</button><button class="btn sm" data-opencls="${esc(id)}" data-to="syl">${esc(T("tSyl"))}</button><button class="btn sm" data-opencls="${esc(id)}" data-to="list">${svg("pdf")}${esc(T("qaList"))}</button>${ME.role==="admin"?`<button class="btn sm" data-ceopen="${esc(id)}">✎ ${esc(T("editCls"))}</button>`:""}</div>${EDITCLS===id?clsEditForm(id):""}</section>`}).join("")}</div>
  ${ME.role!=="admin"?"":`<details class="card addst" style="margin-top:16px"><summary><b>+ ${esc(T("newCls"))}</b> <span class="note">${esc(T("newClsSub"))}</span></summary>
  <div class="sg" style="margin-top:10px"><label class="fld">${esc(T("className"))} *<input id="ncN" placeholder="Halaqat …"></label><label class="fld">${esc(T("className"))} (عربي)<input id="ncA" dir="rtl" placeholder="حلقة …"></label><label class="fld">${esc(T("teachers"))}<input id="ncT" placeholder="Ustadh …"></label><label class="fld">${esc(T("teacher"))} (عربي)<input id="ncTa" class="ar" dir="rtl" placeholder="الأستاذ …"></label></div>
  <div class="acts" style="margin-top:10px"><button class="btn pri" id="ncGo">${esc(T("newCls"))}</button></div></details>`}`}
+
+
+/* ================= practice (demo) mode ================= */
+const DEMO_STU=[["Ahmed Abdirahman","fwd",3,4,1,0.5],["Yusuf Mohamed","fwd",1,12,2,1],["Ibrahim Hassan","rev",30,3,1,0.25],["Abdullahi Omar","fwd",8,0,1,0.5],["Hamza Ali","rev",29,6,0.5,0.25],["Bilal Ismail","fwd",15,9,2,2],["Zakaria Nur","fwd",5,2,1,0.5],["Mustafa Adan","rev",28,1,1,0.25]];
+function demoSeed(){local.data={classes:{demo:{name:"Practice halaqa (demo)",ar:"حلقة التدريب (تجريبية)",teacher:"Ustadh Demo",teacherAr:"الأستاذ المتدرّب"}},students:{},rec:{},exams:{},disc:{},meta:{},staff:{}};
+ DEMO_STU.forEach(([n,dir,juz,idx,amt,rev],i)=>{local.data.students["demo"+(i+1)]={name:n,adm:"DEMO "+String(i+1).padStart(3,"0"),cls:"demo",syl:{dir,unit:"page",amt,revAmt:rev},st:{juz,idx}}});
+ local.save()}
+function demoBoot(){if(!Object.keys(lcol("students")).length)demoSeed();CUR="demo";
+ const bar=document.createElement("div");bar.id="demobar";bar.innerHTML=`<b>${esc(T("demoBar"))}</b><span>${esc(T("demoBar2"))}</span><button class="btn sm" id="demoReset">${esc(T("demoReset"))}</button><button class="btn sm gold" id="demoExit">${esc(T("demoExit"))}</button>`;document.body.prepend(bar);document.body.classList.add("demo");
+ const st=$("#dbst");if(st){st.classList.remove("off");st.querySelector("span").textContent=T("demoBar")}}
+function demoEnter(){try{sessionStorage.setItem("mnh-demo","1")}catch(e){}location.reload()}
+function demoLeave(){try{sessionStorage.removeItem("mnh-demo")}catch(e){}location.reload()}
+/* ================= edit / delete a class ================= */
+function clsEditForm(id){const c=clsOf(id);return`<div class="cedit" data-cedit="${esc(id)}"><div class="sg"><label class="fld">${esc(T("className"))} *<input data-ce="name" value="${esc(c.name||"")}"></label><label class="fld">${esc(T("className"))} (عربي)<input data-ce="ar" dir="rtl" value="${esc(c.ar||"")}"></label><label class="fld">${esc(T("teachers"))}<input data-ce="teacher" value="${esc(c.teacher||"")}"></label><label class="fld">${esc(T("teacher"))} (عربي)<input data-ce="teacherAr" dir="rtl" class="ar" value="${esc(c.teacherAr||arName(c.teacher||""))}"></label></div>
+ <div class="acts" style="margin-top:10px"><button class="btn pri sm" data-cesave="${esc(id)}">${esc(T("save"))}</button><button class="btn sm" data-cecancel="1">${esc(T("cancel"))}</button><button class="btn sm danger" data-cedel="${esc(id)}" style="margin-inline-start:auto">${esc(T("delCls"))}</button></div></div>`}
 
 /* ================= syllabus tab ================= */
 function rSyl(){if(locked()){rLocked();return}const v=$("#v-syl");
@@ -1511,7 +1538,7 @@ function applyAcl(){const mine=STAFF.find(x=>x.id===ME.id);
  else if(mine&&mine.role==="teacher"){ME.role="teacher";ME.cls=[...(mine.classes||[])]}
  else{ME.role="none";ME.cls=[]}
  ME.ready=true;ALLSTU=RAWSTU.filter(s=>allowedCls(homeCls(s)));
- if(!locked()){const ids=clsIds();if(ids.length&&!ids.includes(CUR)){CUR=ids[0];try{localStorage.setItem("mnh-cls",CUR)}catch(e){}}}
+ if(!locked()){const ids=clsIds();if(ids.length&&!ids.includes(CUR)){CUR=ids[0];try{localStorage.setItem(DEMO?"mnh-cls-demo":"mnh-cls",CUR)}catch(e){}}}
  applyStudents();fillClsSel();idChip();try{navCls()}catch(e){}
  document.body.classList.toggle("locked",locked());document.body.classList.toggle("isadmin",ME.role==="admin");
  document.querySelectorAll('.nav [data-tab="staff"]').forEach(b=>b.classList.toggle("hide",ME.role!=="admin"));
@@ -1521,7 +1548,7 @@ function idChip(){const el=$("#idchip");if(!el)return;if(!USER||!DB){el.classLis
  el.innerHTML=`<img alt="" src="${esc(ME.avatar||IMG.crest)}"><div><b></b><small>${esc(roleLabel(ME.role))}${ME.role==="teacher"&&ME.cls?.length?" · "+esc(ME.cls.map(id=>LANG==="ar"?clsOf(id).ar:clsOf(id).name).join(", ")):""}</small></div>${window.SITE?`<button class="btn sm" id="sOut" title="${esc(T("signOut"))}">${esc(T("signOut"))}</button>`:""}`;
  el.querySelector("b").textContent=ME.name||T("you")}
 function rLocked(){const v=$("#v-"+tab)||$("#v-home");
- v.innerHTML=`<section class="card lockc"><img alt="" src="${esc(IMG.crest)}"><h1>${esc(T("lockT",{n:ME.name||""}))}</h1><p>${esc(T("lockP"))}</p><p class="note">${esc(T("lockP2"))}</p></section>`}
+ v.innerHTML=`<section class="card lockc"><img alt="" src="${esc(IMG.crest)}"><h1>${esc(T("lockT",{n:ME.name||""}))}</h1><p>${esc(T("lockP"))}</p><p class="note">${esc(T("lockP2"))}</p><button class="btn gold" data-demo="1" style="margin-top:12px">▶ ${esc(T("demoTry"))}</button></section>`}
 async function rStaff(){const v=$("#v-staff");if(!v)return;
  if(!USER||!DB){v.innerHTML=`<div class="top"><div><h1>${esc(T("tStaff"))}</h1></div></div><section class="card" style="padding:16px"><p>${esc(T("staffNoDb"))}</p></section>`;return}
  const ids=clsIds(),ps=await USER.profiles([...STAFF.map(x=>x.id),...(STF.pick?[STF.pick]:[])]),nm=id=>ps[id]?.name||T("someone"),cn=id=>LANG==="ar"?clsOf(id).ar:clsOf(id).name;
@@ -1597,6 +1624,16 @@ document.addEventListener("click",e=>{const dtr=e.target.closest("tr[data-dfilt]
  if(b.id==="dAll"){DSC.filt="";rDisc();return}
  if(b.dataset.ddel){const id=b.dataset.ddel;if(!confirm(T("delDisc")))return;DISC=DISC.filter(x=>x.id!==id);S.del("disc",id);rDisc();return}
  if(b.dataset.opencls){const to=b.dataset.to;switchCls(b.dataset.opencls,to==="list"?null:to);if(to!=="list")return;if(to==="list"){savePdf(elOf(classListPaper(LANG)),`Manahil-${C().name.replace(/[^A-Za-z0-9]+/g,"-")}-list-${todayStr()}.pdf`);rCls();return}tab=to;tabs();return}
+ if(b.dataset.demo){demoEnter();return}
+ if(b.id==="demoExit"){demoLeave();return}
+ if(b.id==="demoReset"){if(!confirm(T("demoResetQ")))return;demoSeed();location.reload();return}
+ if(b.dataset.ceopen){EDITCLS=EDITCLS===b.dataset.ceopen?null:b.dataset.ceopen;rCls();setTimeout(()=>document.querySelector('[data-cedit] [data-ce="name"]')?.focus(),50);return}
+ if(b.dataset.cecancel){EDITCLS=null;rCls();return}
+ if(b.dataset.cesave){if(ME.role!=="admin")return;const id=b.dataset.cesave,f=b.closest("[data-cedit]"),g=k=>f.querySelector(`[data-ce="${k}"]`).value.trim(),n=g("name");if(!n){toast(T("needName"));return}
+  const c={...clsOf(id),name:n,ar:g("ar")||n,teacher:g("teacher"),teacherAr:g("teacherAr")};delete c.id;CLASSES[id]=c;S.set("classes",id,c);EDITCLS=null;fillClsSel();try{navCls()}catch(e){}rCls();toast(T("clsSaved",{n}));return}
+ if(b.dataset.cedel){if(ME.role!=="admin")return;const id=b.dataset.cedel,n=clsOf(id).name,cnt=RAWSTU.filter(s=>homeCls(s)===id&&s.cls!=="removed").length;
+  if(cnt){toast(T("delClsHas",{n:cnt}));return}if(clsIds().length<=1){toast(T("delClsLast"));return}if(!confirm(T("delClsQ",{n})))return;
+  delete CLASSES[id];S.del("classes",id);EDITCLS=null;if(CUR===id)switchCls(clsIds()[0]);fillClsSel();rCls();toast(T("clsDeleted",{n}));return}
  if(b.id==="ncGo"){if(ME.role!=="admin")return;const n=$("#ncN").value.trim();if(!n){toast(T("needName"));$("#ncN").focus();return}const id="c"+uid(),c={name:n,ar:$("#ncA").value.trim()||n,teacher:$("#ncT").value.trim(),teacherAr:$("#ncTa")?.value.trim()||""};CLASSES[id]=c;S.set("classes",id,c);switchCls(id);tab="syl";tabs();toast(T("clsAdded",{n}));setTimeout(()=>{const d=document.querySelector(".addst");if(d){d.open=true;d.querySelector('[data-n="name"]')?.focus()}},300);return}
  if(b.dataset.go){tab=b.dataset.go;const fromSheet=tab==="rep"&&b.closest("#v-sheet");if(fromSheet){REP.period="day";REP.anchor=date;REP.scope="class";REP.lang=LANG}tabs();if(fromSheet)buildReport();return}
  if(b.dataset.sess){sess=b.dataset.sess;rSheet();return}
@@ -1707,11 +1744,11 @@ function subRecs(){if(unPrev)unPrev();PREVBY={};unPrev=S.sub("rec",[["date",">="
  if(unRec)unRec();RECS={};unRec=S.sub("rec",[["date","==",date]],list=>{const fresh={};for(const r of list)if(r.date===date)fresh[r.sid]=r;
  for(const sid in RECS)if(saveT[sid]&&RECS[sid])fresh[sid]=RECS[sid];RECS=fresh;if(tab==="dash"&&!EXO)rDash();if(tab==="home"&&!EXO)rHome();const ae=document.activeElement;if(tab==="sheet"&&!MUS&&!(ae&&ae.closest("#v-sheet")&&ae.matches("input,textarea,select")))rSheet()})}
 try{await new Promise(r=>setTimeout(r,0));const meta=await import(QM_URL);Q={S:meta.SurahList,P:meta.PageList,J:meta.JuzList,H:meta.HizbQuarterList}}catch(e){console.error(e);$("#v-"+tab).innerHTML=`<div class="loading">${esc(T("qFail"))}</div>`;return}
-try{if(window.claude&&claude.use){[DB,DL,USER]=await Promise.all([claude.use("db"),claude.use("downloads"),claude.use("user")])}}catch(e){console.error(e)}
-dbNote(!DB);
+try{if(!DEMO&&window.claude&&claude.use){[DB,DL,USER]=await Promise.all([claude.use("db"),claude.use("downloads"),claude.use("user")])}}catch(e){console.error(e)}
+if(DEMO)demoBoot();else dbNote(!DB);
 if(USER&&DB){try{const[me,own,ed]=await Promise.all([USER.me(),USER.isOwner().catch(()=>false),USER.canEdit().catch(()=>false)]);Object.assign(ME,{id:me.id,name:me.name||"",email:me.email||null,avatar:me.avatarUrl||"",admin:!!(own||ed)})}catch(e){console.error(e);ME.admin=false}}
 if(!DB)applyAcl();
-if(!DB&&!Object.keys(lcol("students")).length){for(const x of ROSTER.split("|"))lcol("students")["mnh"+x.slice(0,3)]={name:x.slice(4),adm:"MNH "+x.slice(0,3),cls:"abubakar"};local.save()}
+if(!DEMO&&!DB&&!Object.keys(lcol("students")).length){for(const x of ROSTER.split("|"))lcol("students")["mnh"+x.slice(0,3)]={name:x.slice(4),adm:"MNH "+x.slice(0,3),cls:"abubakar"};local.save()}
 S.sub("meta",[],list=>{const st=list.find(d=>d.id==="settings");if(st){SET={...DEF_SET,...st,ded:{...DEF_SET.ded,...(st.ded||{})}};delete SET.id}if(tab==="set"||tab==="sheet")render()});
 S.sub("classes",[],list=>{CLASSES=Object.fromEntries(list.map(c=>{const d={...c};delete d.id;return[c.id,d]}));fillClsSel();if(!MUS&&!EXO)render()});
 S.sub("staff",[],list=>{STAFF=list.map(x=>({...x}));applyAcl();EXAMS=EXRAW.filter(visSid);DISC=DISCRAW.filter(visSid);if(!MUS&&!EXO)render()});
