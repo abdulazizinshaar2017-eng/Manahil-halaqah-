@@ -546,6 +546,15 @@ body.locked .nav button:not([data-tab="home"]),body.locked .clsw,body.locked .na
 .btn.danger{color:#a11d2f;border-color:#efc4ca}.btn.danger:hover{background:#fbe3e6}
 .cedit{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
 @media(max-width:760px){#demobar{padding:6px 10px;font-size:12.5px}#demobar span{display:none}}
+/* sheet: make every field look tappable */
+.rng select,.rng input,.meta select{background:#fff;border:1.5px solid #d9ccb4;color:var(--ink);cursor:pointer}
+.rng select:focus,.rng input:focus,.meta select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,162,39,.2)}
+.rng input::placeholder{color:#b9ab95;font-size:12px}
+.seg{border:1.5px solid #d9ccb4!important;background:#fff}
+.seg button{background:#fff;cursor:pointer}
+.seg button.ok{color:#1f7a4d}.seg button.nc{color:#a11d2f}.seg button.nr{color:#2f4a9a}.seg button.rp{color:#c26a12}
+.seg button:not(.on):hover{background:#faf5ea}
+.ib[data-mus]:not([disabled]){color:var(--mar);border-color:#d9ccb4;background:#fff}
 
 #gate{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:20px;overflow:auto;background:radial-gradient(1200px 600px at 20% -10%,#7a1a2a 0%,transparent 60%),linear-gradient(160deg,#4a0d18,#2a0710);font-family:Figtree,Amiri,system-ui,sans-serif}
 #gate.hide{display:none}
@@ -689,6 +698,7 @@ const I18N = {
   bkT:["Backup & move data","النسخ الاحتياطي ونقل البيانات"], bkP:["Download every record (students, classes, lessons, tests, discipline) as one file, or load such a file — for example to move the system to your own website.","نزّل كل السجلات (الطلاب والحلقات والدروس والاختبارات والانضباط) في ملف واحد، أو حمّل ملفًا كهذا — مثلًا لنقل النظام إلى موقعك الخاص."], bkOut:["Download backup","تنزيل نسخة احتياطية"], bkIn:["Load backup…","تحميل نسخة احتياطية…"], bkWork:["Preparing the backup…","جارٍ تجهيز النسخة…"], bkDone:["Backup downloaded — {n} records.","تم التنزيل — {n} سجلًا."], bkBad:["This is not a Manahil halaqa backup file","هذا ليس ملف نسخة احتياطية لنظام الحلقات"], bkAsk:["Load this backup? Records with the same id will be replaced.","تحميل هذه النسخة؟ ستُستبدل السجلات ذات المعرّف نفسه."], bkProg:["Loading {n} of {t}…","جارٍ التحميل {n} من {t}…"], bkDone2:["{n} records loaded.","تم تحميل {n} سجلًا."], signOut:["Sign out","تسجيل الخروج"],
   editCls:["Edit","تعديل"], delCls:["Delete class","حذف الحلقة"], cancel:["Cancel","إلغاء"], clsSaved:["Saved — {n}","تم الحفظ — {n}"], clsDeleted:["Deleted — {n}","تم الحذف — {n}"], delClsQ:["Delete {n}? This cannot be undone.","حذف {n}؟ لا يمكن التراجع عن ذلك."], delClsHas:["This class still has {n} students — move or remove them first.","في هذه الحلقة {n} طالبًا — انقلهم أو احذفهم أولًا."], delClsLast:["You need at least one class.","يجب أن تبقى حلقة واحدة على الأقل."],
   demoTry:["Practice in demo mode","تدرّب في الوضع التجريبي"], demoBar:["Practice mode","وضع التدريب"], demoBar2:["Sample students only — nothing here touches the real records.","طلاب تجريبيون فقط — لا شيء هنا يمسّ السجلات الحقيقية."], demoReset:["Reset demo","إعادة ضبط التجربة"], demoExit:["Exit practice","الخروج من التدريب"], demoResetQ:["Start the practice halaqa again from the beginning?","إعادة حلقة التدريب من البداية؟"], qaDemo:["Practice (demo)","التدريب (تجريبي)"],
+  pickSurah:["Choose surah","اختر السورة"], ayahPh:["Ayah","آية"],
   pdfFail:["PDF could not be saved here.","تعذّر حفظ ملف PDF هنا."], pdfWork:["Preparing PDF…","جارٍ إعداد ملف PDF…"]
 };
 
@@ -988,15 +998,15 @@ function rowHtml(s){const r=RECS[s.id]||recFor(s.id),p=perf(r);
  ${SECS.map(([k,en,ar,col])=>secCell(s,r,k).replace("<td ",`<td data-lab="${esc(LANG==="ar"?ar:T(en))}" style="--sc:${col}" `)).join("")}
  <td class="cell pcell" data-lab="${esc(T("perfNote"))}"><div class="perf">${perfRing(p)}<b style="font-size:22px">${p==null?"—":p+"%"}</b></div>
  <textarea class="nt" rows="1" data-note placeholder="${esc(T("addNote"))}">${esc(r.note)}</textarea></td></tr>`}
-function surOpts(j,sel,blank){return(blank?`<option value="">—</option>`:"")+juzSurahs(j).map(x=>`<option value="${x}"${x===sel?" selected":""}>${esc(sName(x))}</option>`).join("")}
+function surOpts(j,sel,blank){return(blank?`<option value="">${esc(T("pickSurah"))}</option>`:"")+juzSurahs(j).map(x=>`<option value="${x}"${x===sel?" selected":""}>${esc(sName(x))}</option>`).join("")}
 function secCell(s,r,k){const x=r[k];
  if(k==="les"&&x.locked)return`<td class="cell"><div class="lock">${esc(T("lockMsg",{j:x.juz}))}</div><div class="ctl"><button class="btn sm gold" data-test="${esc(s.id)}">${svg("test")}${esc(T(openExamFor(s.id)?"openTest":"startTest"))}</button></div></td>`;
  const j=x.juz||(x.from?juzOf(x.from):(s.st?.juz||30));
  const[fs,fa]=x.from?sa(x.from):[juzSurahs(j)[0],""],[ts,ta]=x.to?sa(x.to):[fs,""];const c=cnt(x);
  const info=x.from?`${secIds(x,s.syl?.dir||"fwd").length} ${T("ayat")} · ${T("page")} ${pgR(x.from,x.to)}`:(x.empty?T(k==="con"?"noConn":"noRev"):"");
  return `<td class="cell" data-k="${k}"><div class="meta"><select data-f="juz" aria-label="${esc(T("juz"))}">${Array.from({length:30},(_,i)=>`<option value="${i+1}"${i+1===j?" selected":""}>${esc(T("juz"))} ${i+1}</option>`).join("")}</select><span>${esc(info)}</span>${x.carried?`<span class="badge due" title="${esc(x.carried)}">${esc(T("carried",{d:fmtDate(x.carried,LANG,{weekday:"short",day:"numeric",month:"short"})}))}</span>`:""}</div>
- <div class="rng"><label>${esc(T("from"))}</label><select data-f="fs">${surOpts(j,x.from?fs:0,!x.from)}</select><input data-f="fa" inputmode="numeric" value="${fa}" aria-label="${esc(T("from"))}">
- <label>${esc(T("to"))}</label><select data-f="ts">${surOpts(j,x.to?ts:0,!x.to)}</select><input data-f="ta" inputmode="numeric" value="${ta}" aria-label="${esc(T("to"))}"></div>
+ <div class="rng"><label>${esc(T("from"))}</label><select data-f="fs">${surOpts(j,x.from?fs:0,!x.from)}</select><input data-f="fa" inputmode="numeric" value="${fa}" placeholder="${esc(T("ayahPh"))}" aria-label="${esc(T("from"))}">
+ <label>${esc(T("to"))}</label><select data-f="ts">${surOpts(j,x.to?ts:0,!x.to)}</select><input data-f="ta" inputmode="numeric" value="${ta}" placeholder="${esc(T("ayahPh"))}" aria-label="${esc(T("to"))}"></div>
  <div class="ctl"><span class="seg">${["ok","nc","nr","rp"].map(v=>`<button class="${v}${x.st===v?" on":""}" data-st="${v}" title="${esc(T({ok:"cleared",nc:"notCleared",nr:"notRec",rp:"repeat"}[v]))}">${svg(v,2.6)}</button>`).join("")}</span>
  <button class="ib" data-mus title="${esc(T("openMushaf"))}" ${x.from?"":"disabled"}>${svg("book")}</button>
 </div></td>`}
