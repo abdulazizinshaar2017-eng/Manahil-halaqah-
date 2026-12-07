@@ -31,13 +31,23 @@ service cloud.firestore {
       allow update: if stuOk(resource.data) && stuOk(request.resource.data);
       allow delete: if admin();
     }
-    // Daily records, tests and discipline carry the halaqa in "cls".
+    // Daily records, tests, discipline, certificates and test recordings carry the halaqa in "cls".
     match /rec/{id} {
       allow read, delete: if canCls(resource.data.get('cls', ''));
       allow create:       if canCls(request.resource.data.get('cls', ''));
       allow update:       if canCls(resource.data.get('cls', '')) && canCls(request.resource.data.get('cls', ''));
     }
     match /exams/{id} {
+      allow read, delete: if canCls(resource.data.get('cls', ''));
+      allow create:       if canCls(request.resource.data.get('cls', ''));
+      allow update:       if canCls(resource.data.get('cls', '')) && canCls(request.resource.data.get('cls', ''));
+    }
+    match /certs/{id} {
+      allow read, delete: if canCls(resource.data.get('cls', ''));
+      allow create:       if canCls(request.resource.data.get('cls', ''));
+      allow update:       if canCls(resource.data.get('cls', '')) && canCls(request.resource.data.get('cls', ''));
+    }
+    match /audio/{id} {
       allow read, delete: if canCls(resource.data.get('cls', ''));
       allow create:       if canCls(request.resource.data.get('cls', ''));
       allow update:       if canCls(resource.data.get('cls', '')) && canCls(request.resource.data.get('cls', ''));
