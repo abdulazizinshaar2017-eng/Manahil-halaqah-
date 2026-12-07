@@ -603,6 +603,17 @@ tr.top1 td{background:#fff6e0}
 .cert .cno{position:absolute;right:112px;bottom:40px;font-size:10.5px;color:#8a6416;letter-spacing:.5px}
 @media (max-width:760px){.best{flex-direction:column}.certs{grid-template-columns:1fr}.exrec{padding:6px 10px}}
 @media (max-width:760px){.somt th:nth-child(n+4):not(:last-child),.somt td:nth-child(n+4):not(:last-child){display:none}.somt .note{display:block}}
+.isec{border:1.5px solid #e2c98a;background:linear-gradient(180deg,#fffaf0,#fff)}
+.badge.late{background:#fdecec;color:#a11d2f}
+.paper .issq td{height:46px}.paper .issb td{vertical-align:top;text-align:center}.paper .issb .box{height:34px;border:1px solid #bbb;border-radius:4px;margin:4px auto 2px;width:80%}
+
+.ipick{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}.ichip{display:inline-flex;align-items:center;gap:8px;border:1px solid #e0c98f;background:#fffaf0;border-radius:24px;padding:4px 6px 4px 6px}
+.ichip>b{width:24px;height:24px;border-radius:50%;background:#b8892d;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:12px}.ichip small{color:#8a6416;font-size:12px}
+.isess{border:1.5px solid #b8892d;border-radius:12px;padding:8px 12px;margin-bottom:12px;background:#fffbf1}
+.batp{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.bchip{display:inline-flex;align-items:center;gap:6px;border:1px solid #e3d5b6;background:#fffaf0;border-radius:20px;padding:3px 6px 3px 12px}.bchip small{color:#8a6416}
+.bsess{border-top:1px solid #eee;margin-top:12px;padding-top:10px}.bsh{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}.bsh .btn{margin-inline-start:auto}
+.batc .chk{display:inline-flex;gap:6px;align-items:center;padding-bottom:8px}
+@media (max-width:760px){.batc>.row:first-child{flex-wrap:wrap}.batc>.row:first-child>div{flex:1 1 100%!important}.bsess .grid tr{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;border-bottom:1px solid #eee;padding:6px 0}.bsess .grid td{border:0!important;padding:2px 4px!important;text-align:start!important}.bsess .grid td:last-child{flex:1 1 100%}.bsess .grid thead{display:none}}
 
 #gate{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:20px;overflow:auto;background:radial-gradient(1200px 600px at 20% -10%,#7a1a2a 0%,transparent 60%),linear-gradient(160deg,#4a0d18,#2a0710);font-family:Figtree,Amiri,system-ui,sans-serif}
 #gate.hide{display:none}
@@ -759,6 +770,22 @@ const I18N = {
   recFail:["The recording could not be saved.","تعذّر حفظ التسجيل."], recNo:["Voice recording is not supported in this browser.","تسجيل الصوت غير مدعوم في هذا المتصفح."], recDenied:["Microphone not allowed. Allow the microphone for this site and try again.","لم يُسمح بالميكروفون. اسمح به لهذا الموقع وأعد المحاولة."],
   recClips:["Recordings","التسجيلات"], recPart:["Part","جزء"], recDl:["Download","تنزيل"], recDel:["Delete recording","حذف التسجيل"], recMissing:["Recording not found (it may be on another device).","التسجيل غير موجود (قد يكون على جهاز آخر)."],
   demoRand:["Random test","اختبار عشوائي"], randMarks:["Random marks","درجات عشوائية"],
+  issueTitle:["Exam notices — one student, set date","إشعارات الاختبار — طالب واحد بموعد محدد"], issueSub:["Set a juz test in advance — student, juz, date and examiner — print the exam paper, and open it on the day to mark.","حدّد اختبار الجزء مسبقًا — الطالب والجزء والتاريخ والمختبِر — واطبع ورقة الاختبار، ثم افتحه في يومه للتصحيح."],
+  issueBtn:["Exam notice for one student","إشعار اختبار لطالب واحد"], issueOnly:["Issue","إصدار"], issuePrint:["Issue & print paper","إصدار وطباعة الورقة"], examDate:["Exam date","تاريخ الاختبار"], examiner:["Examiner","المختبِر"], status:["Status","الحالة"],
+  stIssued:["Issued","صادر"], stStarted:["In progress","قيد التصحيح"], today:["Today","اليوم"], overdue:["Overdue","متأخر"], examPaper:["Exam paper","ورقة الاختبار"], notifyParent:["Notify parent","إبلاغ ولي الأمر"],
+  issueDone:["Exam issued — {n}, {d}","تم إصدار الاختبار — {n}، {d}"], issueDup:["This student already has an open test for that juz.","لدى هذا الطالب اختبار مفتوح لهذا الجزء."], issueCancelled:["Exam cancelled","تم إلغاء الاختبار"],
+  issueHint:["Current juz: {j} · Completed: {d}","الجزء الحالي: {j} · الأجزاء المكتملة: {d}"], issuedFor:["for","بتاريخ"],
+  issTitle:["Issue exam — random students","إصدار اختبار — طلاب عشوائيون"], issSub:["Pick students at random, issue their tests together, and record each student's voice while they recite.","اختر طلابًا عشوائيًا، وأصدر اختباراتهم معًا، وسجّل صوت كل طالب أثناء تلاوته."],
+  issN:["How many students","عدد الطلاب"], issFrom:["Choose from","الاختيار من"], issDue:["Students due for a juz test","المستحقون لاختبار الجزء"], issAll:["Whole class","الحلقة كلها"], issType:["Test type","نوع الاختبار"],
+  issRec:["Record each student's voice","تسجيل صوت كل طالب"], issPick:["Pick at random","اختيار عشوائي"], issAgain:["Pick again","اختيار جديد"], issGo:["Issue {n} exams and start","إصدار {n} اختبارات والبدء"],
+  issAvail:["{n} students can be picked.","يمكن اختيار {n} طالبًا."], issNoAdv:["Students not yet due keep their place even if they pass, and get no certificate.","الطلاب غير المستحقين يبقون في موضعهم وإن نجحوا، ولا تصدر لهم شهادة."],
+  issNone:["No students to pick from.","لا يوجد طلاب للاختيار."], issMade:["{n} exams issued","تم إصدار {n} اختبارات"], issSess:["Exam session","جلسة الاختبار"], issDone:["finished","مكتمل"], issClose:["Close session","إغلاق الجلسة"],
+  issWait:["Not started","لم يبدأ"], issGoing:["In progress","جارٍ"], issStartThis:["Start","ابدأ"], issNext:["Next student","الطالب التالي"], issAllDone:["All exams in this session are done.","اكتملت جميع اختبارات الجلسة."],
+  batTitle:["Issue exam","إصدار اختبار"], batSub:["Pick students at random, record each one's voice, and send the report cards to parents as soon as each test is finished.","اختيار الطلاب عشوائيًا وتسجيل صوت كل طالب وإرسال بطاقات النتائج لأولياء الأمور فور انتهاء كل اختبار."],
+  batN:["Number of students","عدد الطلاب"], batType:["Test","الاختبار"], batDue:["Students due for a juz test first","المستحقون لاختبار الجزء أولًا"], batRec:["Record each student's voice","تسجيل صوت كل طالب"],
+  batPick:["Pick students at random","اختيار الطلاب عشوائيًا"], batRepick:["Pick again","إعادة الاختيار"], batPool:["{n} students can take this test.","يمكن لـ {n} طالبًا أداء هذا الاختبار."], batIsDue:["due","مستحق"], batSwap:["Swap for another student","استبدال بطالب آخر"],
+  batIssue:["Issue exam to {n} students","إصدار الاختبار لـ {n} طلاب"], batWork:["Preparing the questions…","جارٍ إعداد الأسئلة…"], batDone:["Exam issued to {n} students","تم إصدار الاختبار لـ {n} طلاب"], batNone:["No students can take this test.","لا يوجد طلاب يمكنهم أداء هذا الاختبار."], batNoMore:["No other students left to pick.","لم يبقَ طلاب آخرون للاختيار."],
+  batProg:["{d} of {t} tested","اختُبر {d} من {t}"], batSent:["{d} of {t} report cards sent","أُرسلت {d} من {t} بطاقات"], batWait:["Waiting","بانتظار الاختبار"], batSendOne:["Send report card","إرسال البطاقة"], batResend:["Send again","إعادة الإرسال"], batView:["View","عرض"], batAllPdf:["All report cards (PDF)","كل البطاقات (PDF)"], batNext:["Next student","الطالب التالي"],
   pickSurah:["Choose surah","اختر السورة"], ayahPh:["Ayah","آية"],
   pdfFail:["PDF could not be saved here.","تعذّر حفظ ملف PDF هنا."], pdfWork:["Preparing PDF…","جارٍ إعداد ملف PDF…"]
 };
@@ -1121,15 +1148,15 @@ function closeMus(save){const m=$("#musM");if(!m)return;if(save&&MUS.onDone)MUS.
 
 /* ================= exams ================= */
 const openExamFor=sid=>EXAMS.find(e=>e.sid===sid&&!e.done&&e.type==="juz");
-function qPool(stu,type){const y=stu.syl,st=stu.st,pool=[];
- if(type==="juz")pool.push(seq(st.juz,y.dir));else{for(const j of doneOf(st,y))pool.push(seq(j,y.dir));if(st.idx>0&&!st.testDue)pool.push(seq(st.juz,y.dir).slice(0,st.idx));else if(st.testDue)pool.push(seq(st.juz,y.dir))}
+function qPool(stu,type,juz){const y=stu.syl||{dir:"fwd"},st=stu.st||{juz:juz||1,idx:0},pool=[];
+ if(type==="juz")pool.push(seq(juz||st.juz,y.dir));else{for(const j of doneOf(st,y))pool.push(seq(j,y.dir));if(st.idx>0&&!st.testDue)pool.push(seq(st.juz,y.dir).slice(0,st.idx));else if(st.testDue)pool.push(seq(st.juz,y.dir))}
  return pool.flat()}
 const cfgOf=ex=>ex&&ex.cfg||{n:SET.nQ,len:SET.qLines||5,unit:"line"};
 function grow(ids,want,unit,ok){/* extend a question inside its surah until it reaches the wanted length */
  const s0=sa(ids[0])[0],size=()=>unit==="line"?ids.reduce((t,i)=>t+linesOf(i),0):unit==="page"?ids.reduce((t,i)=>t+1/pageAyat(i),0):ids.length,full=()=>size()>=want-1e-9;
  while(!full()){const nx=ids[ids.length-1]+1;if(nx>6236||sa(nx)[0]!==s0||!ok(nx))break;ids.push(nx)}
  while(!full()){const pv=ids[0]-1;if(pv<1||sa(pv)[0]!==s0||!ok(pv))break;ids.unshift(pv)}return ids}
-async function genQs(stu,type,cfg){cfg=cfg||cfgOf(null);const all=qPool(stu,type);if(!all.length)return null;if(cfg.unit==="line")await loadPagesFor(all);
+async function genQs(stu,type,cfg){cfg=cfg||cfgOf(null);const all=qPool(stu,type,cfg.juz);if(!all.length)return null;if(cfg.unit==="line")await loadPagesFor(all);
  const inPool=new Set(all),n=Math.max(1,Math.min(+cfg.n||5,20)),want=Math.max(cfg.unit==="ayat"?1:0.25,+cfg.len||5),seg=Math.max(1,Math.floor(all.length/n)),qs=[];
  for(let i=0;i<n;i++){const lo=Math.min(i*seg,all.length-1),hi=i===n-1?all.length-1:Math.min(all.length-1,(i+1)*seg-1);
   const st0=lo+Math.floor(Math.random()*Math.max(1,(hi-lo+1)-(cfg.unit==="ayat"?want:3)+1));
@@ -1146,7 +1173,7 @@ function openSetup(sid,type){const stu=stuById(sid);if(!stu?.syl||!stu.st){toast
  <div class="acts" style="margin-top:16px;justify-content:flex-end"><button class="btn" data-close-setup>${esc(T("close"))}</button><button class="btn pri" id="suGo" data-sid="${esc(sid)}" data-type="${type}">${esc(T("startTest"))}</button></div></div></div>`;
  document.body.appendChild(m);$("#suN").focus()}
 async function startExam(sid,type,cfg){const stu=stuById(sid);toast(T("loadingQ"));let qs=null;try{qs=await genQs(stu,type,cfg)}catch(e){console.error(e);toast(T("qFail"));return}if(!qs){toast(T("none"));return}
- const ex={id:uid(),sid,type,juz:type==="juz"?stu.st.juz:null,date:todayStr(),month:todayStr().slice(0,7),qs,cfg,taj:15,ada:5,notes:"",done:false,examiner:C().teacher};
+ const ex={id:uid(),sid,type,juz:type==="juz"?stu.st.juz:null,...(type==="juz"?{due:!!stu.st.testDue}:{}),date:todayStr(),month:todayStr().slice(0,7),qs,cfg,taj:15,ada:5,notes:"",done:false,examiner:C().teacher};
  if(cfg&&"rec" in cfg){ex.cfg={...cfg};delete ex.cfg.rec}EXAMS.push(ex);S.set("exams",ex.id,ex);openExam(ex.id);if(cfg&&cfg.rec)recStart(ex)}
 function resizeQ(ex,i,d){const qq=ex.qs[i],s0=sa(qq.ids[0])[0];
  if(d>0){const nx=qq.ids[qq.ids.length-1]+1;if(nx<=6236&&sa(nx)[0]===s0)qq.ids.push(nx);else{const pv=qq.ids[0]-1;if(pv>=1&&sa(pv)[0]===s0)qq.ids.unshift(pv);else{toast(T("surahEnd"));return}}}
@@ -1157,7 +1184,7 @@ function exScore(ex){const n=ex.qs.length||5,per=80/n;let h=0;const tot={ruj:0,f
  const hifz=Math.round(h*10)/10,taj=Math.max(0,Math.round((15-tot.taj*(SET.ded.taj??0.5))*10)/10),total=Math.round((hifz+taj+Math.min(5,+ex.ada||0))*10)/10;return{hifz,taj,total,tot,pass:total>=SET.pass}}
 let EXO=null,EXV={qi:0,view:"mark"};
 const ARN={ruj:"رجوع",fath:"فتح",lahn:"لحن",taj:"تجويد"};
-function openExam(id){EXO=id;EXV={qi:0,view:"mark"};const m=document.createElement("div");m.className="modal";m.id="exM";
+function openExam(id){EXO=id;EXV={qi:0,view:"mark"};{const e0=EXAMS.find(e=>e.id===id);if(e0&&e0.issued&&e0.status==="issued"){e0.status="started";e0.startedOn=todayStr();saveExam(e0)}}const m=document.createElement("div");m.className="modal";m.id="exM";
  m.innerHTML=`<div class="mbox wide"><div class="mhead"><h3 id="exH"></h3><span id="exActs" class="acts"></span><button class="x" id="exX" aria-label="${esc(T("close"))}">×</button></div><div id="exRec" class="exrec hide"></div><div class="mbody" id="exB"></div></div>
  <div id="mpop" class="mpop hide" role="menu">${["ruj","fath","lahn","taj"].map(t=>`<button data-mk="${t}" title="${esc(T(t,{},"en"))}"><b class="sy ${t==="fath"?"f":t==="lahn"?"l":t==="taj"?"t":""}">${symSvg(t)}</b><span class="ar" style="font-size:19px">${ARN[t]}</span></button>`).join("")}<button data-mk="erase">${esc(T("eraser"))}</button></div>`;
  document.body.appendChild(m);m.querySelector(".mbody").addEventListener("scroll",hidePop);drawExam()}
@@ -1179,8 +1206,8 @@ function wordsList(){const ex=curEx(),el=$("#mwords");if(!ex||!el)return;const q
  el.innerHTML=ks.length?ks.map(k=>{const w=document.querySelector(`#pg .w[data-w="${k}"]`),t=qq.mk[k],[id]=k.split(":");return`<div class="mw"><b class="ar">${esc(w?w.textContent:"")}</b><span class="sy ${t==="fath"?"f":t==="lahn"?"l":t==="taj"?"t":""}">${symSvg(t)}</span><span class="ar">${ARN[t]}</span><span class="note">${esc(ayLabel(+id))}</span>${ex.done?"":`<button class="ib" data-unmark="${k}" aria-label="${esc(T("eraser"))}">×</button>`}</div>`}).join(""):`<p class="note" style="text-align:center">${esc(LANG==="ar"?"لا توجد كلمات مصححة.":"No words marked.")}</p>`}
 function refreshEx(){const ex=curEx();if(!ex)return;const q=$("#qchips");if(q)q.innerHTML=chipsHtml(ex);const t=$("#extot");if(t)t.innerHTML=totHtml(ex);const p=$("#pcol");if(p){p.innerHTML=panelHtml(ex);wordsList()}}
 function drawExam(){const ex=curEx();if(!ex){$("#exM")?.remove();EXO=null;MUS=null;return}const stu=stuById(ex.sid);EXV.qi=Math.min(EXV.qi,ex.qs.length-1);
- $("#exH").textContent=`${ex.type==="juz"?T("juzTest")+" "+ex.juz:T("monthly")} — ${stu?.name||""}`;
- $("#exActs").innerHTML=`<span id="recBox">${recBtns(ex)}</span>${DEMO&&!ex.done?`<button class="btn sm" data-ex="rand">🎲 ${esc(T("randMarks"))}</button>`:""}${ex.done&&ex.pass&&ex.type==="juz"?`<button class="btn sm gold" data-excert="1">🏅 ${esc(T("certBtn"))}</button>`:""}${ex.done?`<button class="btn sm" data-ex="reopen">${esc(T("reopen"))}</button>`:`<button class="btn sm" data-ex="regen">${esc(T("regen"))}</button><button class="btn sm pri" data-ex="finish">${esc(T("finish"))}</button>`}
+ $("#exH").textContent=`${ex.type==="juz"?T("juzTest")+" "+ex.juz:T("monthly")} — ${stu?.name||""}${ex.issued?" · "+T("issuedFor")+" "+fmtDate(ex.date,LANG,{day:"numeric",month:"short"}):""}`;
+ $("#exActs").innerHTML=`${batNext(ex)?`<button class="btn sm gold" data-batnext="1">${esc(T("batNext"))} › ${esc(stuById(batNext(ex).sid)?.name||"")}</button>`:""}<span id="recBox">${recBtns(ex)}</span>${DEMO&&!ex.done?`<button class="btn sm" data-ex="rand">🎲 ${esc(T("randMarks"))}</button>`:""}${ex.done&&ex.pass&&ex.type==="juz"&&ex.due!==false?`<button class="btn sm gold" data-excert="1">🏅 ${esc(T("certBtn"))}</button>`:""}${ex.done?`<button class="btn sm" data-ex="reopen">${esc(T("reopen"))}</button>`:`<button class="btn sm" data-ex="regen">${esc(T("regen"))}</button><button class="btn sm pri" data-ex="finish">${esc(T("finish"))}</button>`}
  <button class="btn sm" data-ex="pdf">${svg("pdf")}${esc(T("pdf"))}</button><button class="btn sm pri" data-ex="send">${svg("wa")}${esc(T("whats"))}</button><button class="btn sm" data-ex="del">${esc(T("delTest"))}</button>`;
  const head=`<div class="exnav"><div class="qchips" id="qchips">${chipsHtml(ex)}</div><div class="seg2"><button data-exv="mark" class="${EXV.view==="mark"?"on":""}">${esc(LANG==="ar"?"التصحيح":"Marking")}</button><button data-exv="card" class="${EXV.view==="card"?"on":""}">${esc(LANG==="ar"?"بطاقة النتيجة":"Report card")}</button></div><div class="extot" id="extot">${totHtml(ex)}</div></div>`;
  if(EXV.view==="card"){hidePop();MUS=null;$("#exB").innerHTML=head+`<div class="paperwrap"><div id="exPaper">${examPaper(ex,"ar")}</div></div>`;recList();requestAnimationFrame(fitPapers);return}
@@ -1198,7 +1225,7 @@ function finishExam(ex){const sc=exScore(ex),stu=stuById(ex.sid);ex.done=true;ex
  if(ex.type==="juz"&&stu?.st){const st=stu.st;
   if(sc.pass&&st.testDue&&st.juz===ex.juz){st.done=[...new Set([...doneOf(st,stu.syl),ex.juz])];const nj=nextJuz(ex.juz,stu.syl.dir);ex.applied={prev:clone(st)};
    if(nj){st.juz=nj;st.idx=0}st.testDue=false;if(!nj)st.finished=true;saveStu(stu);refreshPlan(ex.sid)}}
- saveExam(ex);let cert=null;if(ex.type==="juz"&&sc.pass)cert=juzCert(ex);drawExam();toast(T(sc.pass?"passed":"failed")+" · "+sc.total+"/100"+(cert?" · 🏅 "+T("certAuto"):""))}
+ saveExam(ex);let cert=null;if(ex.type==="juz"&&sc.pass&&ex.due!==false)cert=juzCert(ex);drawExam();toast(T(sc.pass?"passed":"failed")+" · "+sc.total+"/100"+(cert?" · 🏅 "+T("certAuto"):""));batFinished(ex)}
 function reopenExam(ex){const stu=stuById(ex.sid);{const c=certFor(ex);if(c)delCert(c.id)}if(ex.applied&&stu){stu.st=ex.applied.prev;saveStu(stu);delete ex.applied}ex.done=false;saveExam(ex);drawExam()}
 
 /* ================= paper documents (PDF) ================= */
@@ -1544,8 +1571,8 @@ function rTest(){if(locked()){rLocked();return}const v=$("#v-test"),due=STU.filt
  const hist=[...EXAMS].filter(exIn).sort((a,b)=>(b.date+b.id)>(a.date+a.id)?1:-1);
  v.innerHTML=`<div class="top"><div><h1>${esc(T("testTitle"))}</h1><div class="sub">${esc(T("testSub"))}</div></div></div>
  <section class="card" style="padding:14px;margin-bottom:14px"><h2>${esc(T("dueNow"))}</h2>${due.length?`<table class="grid"><tbody>${due.map(s=>`<tr><td><b>${esc(s.name)}</b> <span class="note">${esc(s.adm)}</span></td><td><span class="badge due">${esc(T("testDue",{j:s.st.juz}))}</span></td><td><button class="btn sm gold" data-test="${esc(s.id)}">${svg("test")}${esc(T(openExamFor(s.id)?"openTest":"startTest"))}</button></td></tr>`).join("")}</tbody></table>`:`<p class="note">${esc(T("none"))}</p>`}</section>
- <section class="card" style="padding:14px;margin-bottom:14px"><h2>${esc(T("newMonthly"))}</h2><div class="row"><label class="fld" style="flex:1 1 260px">${esc(T("student"))}<select id="mStu">${STU.filter(s=>s.syl).map(s=>`<option value="${esc(s.id)}">${esc(s.name)} · ${esc(s.adm)}</option>`).join("")}</select></label><button class="btn pri" id="mGo">${esc(T("startTest"))}</button></div><p class="note">${esc(T("monthSub"))}</p></section>
- <section class="card" style="padding:14px"><h2>${esc(T("history"))}</h2>${hist.length?`<div class="scroll"><table class="grid"><thead><tr><th>${esc(T("date"))}</th><th>${esc(T("student"))}</th><th></th><th>${esc(T("total"))}</th><th>${esc(T("result"))}</th><th></th></tr></thead><tbody>${hist.map(e=>{const s=stuById(e.sid);return`<tr><td>${esc(e.date)}</td><td>${esc(s?.name||"")}</td><td>${esc(e.type==="juz"?T("juzTest")+" "+e.juz:T("monthly"))}</td><td><b>${e.done?e.total:exScore(e).total}</b>/100</td><td>${e.done?`<span class="pass ${e.pass?"y":"n"}">${esc(T(e.pass?"passed":"failed"))}</span>`:"…"}</td><td><button class="btn sm" data-openex="${esc(e.id)}">${esc(T("openTest"))}</button></td></tr>`}).join("")}</tbody></table></div>`:`<p class="note">${esc(T("none"))}</p>`}</section>`}
+ ${batchCard()}<section class="card" style="padding:14px;margin-bottom:14px"><h2>${esc(T("newMonthly"))}</h2><div class="row"><label class="fld" style="flex:1 1 260px">${esc(T("student"))}<select id="mStu">${STU.filter(s=>s.syl).map(s=>`<option value="${esc(s.id)}">${esc(s.name)} · ${esc(s.adm)}</option>`).join("")}</select></label><button class="btn pri" id="mGo">${esc(T("startTest"))}</button></div><p class="note">${esc(T("monthSub"))}</p></section>
+ <section class="card" style="padding:14px"><h2>${esc(T("history"))}</h2>${hist.length?`<div class="scroll"><table class="grid"><thead><tr><th>${esc(T("date"))}</th><th>${esc(T("student"))}</th><th></th><th>${esc(T("total"))}</th><th>${esc(T("result"))}</th><th></th></tr></thead><tbody>${hist.map(e=>{const s=stuById(e.sid);return`<tr><td>${esc(e.date)}</td><td>${esc(s?.name||"")}</td><td>${esc(e.type==="juz"?T("juzTest")+" "+e.juz:T("monthly"))}</td><td>${e.issued&&e.status==="issued"?"—":`<b>${e.done?e.total:exScore(e).total}</b>/100`}</td><td>${e.done?`<span class="pass ${e.pass?"y":"n"}">${esc(T(e.pass?"passed":"failed"))}</span>`:e.issued&&e.status==="issued"?`<span class="badge">${esc(T("stIssued"))}</span>`:"…"}</td><td><button class="btn sm" data-openex="${esc(e.id)}">${esc(T("openTest"))}</button></td></tr>`}).join("")}</tbody></table></div>`:`<p class="note">${esc(T("none"))}</p>`}</section>`}
 
 /* ================= reports tab ================= */
 function rRep(){if(locked()){rLocked();return}const v=$("#v-rep"),b=REP.built;
@@ -1835,7 +1862,7 @@ function mkCert(type,s,extra){const cl=homeCls(s),co=clsOf(cl)||C(),id=extra.id;
   no:`MNH/${todayStr().slice(0,4)}/${type==="juz"?"J":"S"}-${id.replace(/[^a-z0-9]/gi,"").slice(-6).toUpperCase()}`,...extra}}
 function saveCert(c){const i=CERTRAW.findIndex(x=>x.id===c.id);if(i>=0)CERTRAW[i]=c;else CERTRAW.push(c);CERTS=CERTRAW.filter(visSid);S.set("certs",c.id,c)}
 function delCert(id){CERTRAW=CERTRAW.filter(x=>x.id!==id);CERTS=CERTS.filter(x=>x.id!==id);S.del("certs",id)}
-function juzCert(ex){const s=stuById(ex.sid);if(!s||ex.type!=="juz"||!ex.pass)return null;const c=mkCert("juz",s,{id:"juz_"+ex.id,juz:ex.juz,score:ex.total,exId:ex.id,date:ex.finishedOn||todayStr()});saveCert(c);return c}
+function juzCert(ex){const s=stuById(ex.sid);if(!s||ex.type!=="juz"||!ex.pass||ex.due===false)return null;const c=mkCert("juz",s,{id:"juz_"+ex.id,juz:ex.juz,score:ex.total,exId:ex.id,date:ex.finishedOn||todayStr()});saveCert(c);return c}
 function somCert(r,month){const c=mkCert("som",r.s,{id:"som_"+month+"_"+r.s.id,month,score:r.score});saveCert(c);return c}
 const certFor=ex=>CERTS.find(c=>c.exId===ex.id);
 
@@ -1872,7 +1899,7 @@ async function loadRank(key,a,b){try{const recs=(await S.list("rec",[["date",">=
 function rCert(){if(locked()){rLocked();return}const v=$("#v-cert"),[a,b]=periodRange("month",CRT.month+"-01"),key=CUR+"|"+CRT.month+"|"+STU.length+"|"+EXAMS.filter(e=>e.done).length+"|"+DISC.length;
  if(CRT.key!==key){CRT.key=key;CRT.rank=null;loadRank(key,a,b)}
  const mine=CERTS.filter(c=>c.cls===CUR||STU.some(s=>s.id===c.sid)).sort((x,y)=>(y.date+y.id)>(x.date+x.id)?1:-1);
- const pend=EXAMS.filter(e=>e.done&&e.pass&&e.type==="juz"&&exIn(e)&&!certFor(e));
+ const pend=EXAMS.filter(e=>e.done&&e.pass&&e.type==="juz"&&e.due!==false&&exIn(e)&&!certFor(e));
  const list=mine.filter(c=>CRT.filt==="all"||c.type===CRT.filt),rk=CRT.rank,ok=rk?rk.filter(r=>r.ok):[];
  v.innerHTML=`<div class="top"><div><h1>${esc(T("certTitle"))}</h1><div class="sub">${esc(T("certSub"))}</div></div></div>
  <div class="kpis" style="margin-bottom:14px"><div class="kpi"><span>${esc(T("certIssued"))}</span><b>${mine.length}</b></div><div class="kpi"><span>${esc(T("certJuz"))}</span><b>${mine.filter(c=>c.type==="juz").length}</b></div><div class="kpi"><span>${esc(T("certSom"))}</span><b>${mine.filter(c=>c.type==="som").length}</b></div></div>
@@ -1934,7 +1961,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("button");i
  if(b.dataset.certopen){openCert(b.dataset.certopen);return}
  if(b.dataset.issom){const r=(CRT.rank||[]).find(x=>x.s.id===b.dataset.issom);if(!r)return;const c=somCert(r,CRT.month);toast(T("certDone"));rCert();openCert(c.id);return}
  if(b.dataset.repsom){const R=REP.built,r=R&&R.rank&&R.rank.find(x=>x.ok);if(!r)return;const c=somCert(r,R.a.slice(0,7));toast(T("certDone"));tab="cert";tabs();openCert(c.id);return}
- if(b.dataset.isjuz){const ids=b.dataset.isjuz==="all"?EXAMS.filter(x=>x.done&&x.pass&&x.type==="juz"&&exIn(x)&&!certFor(x)).map(x=>x.id):[b.dataset.isjuz];let last=null;for(const id of ids){const ex=EXAMS.find(x=>x.id===id);if(ex)last=juzCert(ex)}toast(T("certDone"));rCert();if(last&&ids.length===1)openCert(last.id);return}
+ if(b.dataset.isjuz){const ids=b.dataset.isjuz==="all"?EXAMS.filter(x=>x.done&&x.pass&&x.type==="juz"&&x.due!==false&&exIn(x)&&!certFor(x)).map(x=>x.id):[b.dataset.isjuz];let last=null;for(const id of ids){const ex=EXAMS.find(x=>x.id===id);if(ex)last=juzCert(ex)}toast(T("certDone"));rCert();if(last&&ids.length===1)openCert(last.id);return}
  if(b.dataset.cert){const m=$("#certM"),c=m&&(CERTS.find(x=>x.id===m.dataset.id)||CERTRAW.find(x=>x.id===m.dataset.id)),a=b.dataset.cert;
   if(a==="close"||!c){m?.remove();if(tab==="cert")rCert();return}
   if(a==="pdf"){savePdf(certEl(c),certFile(c));return}
@@ -1948,6 +1975,106 @@ document.addEventListener("click",async e=>{const b=e.target.closest("button");i
  if(b.dataset.adel){if(!b.dataset.sure){b.dataset.sure=1;b.textContent="?";setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent="×"}},3000);return}const k=b.dataset.adel,c=(ex.clips||[]).find(x=>x.k===k);if(c)AUD.del(ex.id+"_"+k,c.n);ex.clips=(ex.clips||[]).filter(x=>x.k!==k);saveExam(ex);recList();return}
 },true);
 document.addEventListener("change",e=>{if(e.target.id==="crMonth"&&e.target.value){CRT.month=e.target.value;rCert()}});
+
+/* ================= issue an exam in advance ================= */
+const issuedList=()=>EXAMS.filter(e=>e.issued&&!e.done&&exIn(e)).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+function issueSection(){const L=issuedList(),t=todayStr();
+ return`${L.length?`<div class="bsess"><div class="bsh"><b>📝 ${esc(T("issueTitle"))}</b></div><div class="scroll"><table class="grid" style="margin-top:10px"><thead><tr><th>${esc(T("examDate"))}</th><th>${esc(T("student"))}</th><th>${esc(T("juz"))}</th><th>${esc(T("examiner"))}</th><th>${esc(T("status"))}</th><th></th></tr></thead><tbody>${L.map(e=>{const s=stuById(e.sid),od=e.date<t,td=e.date===t;
+  return`<tr><td><b>${esc(fmtDate(e.date,LANG,{weekday:"short",day:"numeric",month:"short"}))}</b>${td?` <span class="badge due">${esc(T("today"))}</span>`:od?` <span class="badge late">${esc(T("overdue"))}</span>`:""}</td><td><b>${esc(s?.name||"")}</b> <span class="note">${esc(s?.adm||"")}</span></td><td>${e.juz}</td><td>${esc(e.examiner||"")}</td><td>${esc(T(e.status==="started"?"stStarted":"stIssued"))}</td>
+  <td class="acts" style="flex-wrap:nowrap"><button class="btn sm pri" data-openex="${esc(e.id)}">${esc(T(e.status==="started"?"openTest":"startTest"))}</button><button class="btn sm" data-issue="paper" data-id="${esc(e.id)}">${svg("pdf")}${esc(T("examPaper"))}</button><button class="btn sm" data-issue="notify" data-id="${esc(e.id)}">${svg("wa")}${esc(T("notifyParent"))}</button><button class="btn sm" data-issue="cancel" data-id="${esc(e.id)}">${esc(T("cancel"))}</button></td></tr>`}).join("")}</tbody></table></div></div>`:""}`}
+function issueForm(sid){const pool=STU;if(!pool.length){toast(T("none"));return}const s0=stuById(sid)||pool[0];
+ const m=document.createElement("div");m.className="modal";m.id="issueM";
+ m.innerHTML=`<div class="mbox" style="width:min(560px,100%);height:auto;align-self:center"><div class="mhead"><h3>📝 ${esc(T("issueBtn"))}</h3><button class="x" data-issue="close" aria-label="${esc(T("close"))}">×</button></div>
+ <div class="mbody"><div class="sg">
+ <label class="fld" style="grid-column:1/-1">${esc(T("student"))}<select id="isStu">${pool.map(s=>`<option value="${esc(s.id)}"${s.id===s0.id?" selected":""}>${esc(s.name)} · ${esc(s.adm||"")}</option>`).join("")}</select></label>
+ <label class="fld">${esc(T("juz"))}<select id="isJuz">${Array.from({length:30},(_,i)=>i+1).map(j=>`<option value="${j}">${j}</option>`).join("")}</select></label>
+ <label class="fld">${esc(T("examDate"))}<input type="date" id="isDate" value="${todayStr()}"></label>
+ <label class="fld" style="grid-column:1/-1">${esc(T("examiner"))}<input id="isExr" value="${esc(C().teacher||"")}"></label>
+ <label class="fld">${esc(T("nQ"))}<input id="isN" type="number" min="1" max="20" value="${SET.nQ||5}"></label>
+ <label class="fld">${esc(T("qLenOnly"))}<span class="pair"><input id="isL" type="number" min="1" value="${SET.qLines||5}" style="width:80px"><select id="isU"><option value="line">${esc(T("unitLine"))}</option><option value="ayat">${esc(T("unitAyat"))}</option></select></span></label></div>
+ <p class="note" id="isHint"></p>
+ <div class="acts" style="margin-top:14px;justify-content:flex-end"><button class="btn" data-issue="close">${esc(T("close"))}</button><button class="btn" data-issue="go">${esc(T("issueOnly"))}</button><button class="btn pri" data-issue="goprint">${svg("pdf")}${esc(T("issuePrint"))}</button></div></div></div>`;
+ document.body.appendChild(m);issueSync()}
+function issueSync(){const s=stuById($("#isStu")?.value);if(!s)return;const j=$("#isJuz");if(j&&!j.dataset.touched)j.value=String(s.st?.juz||1);
+ const d=s.st?doneOf(s.st,s.syl).length:0,h=$("#isHint");if(h)h.textContent=s.st?T("issueHint",{j:s.st.juz,d:doneOf(s.st,s.syl).join(", ")||"—"}):T("noSyl")}
+async function issueCreate(print){const s=stuById($("#isStu").value),juz=+$("#isJuz").value,date=$("#isDate").value||todayStr(),examiner=$("#isExr").value.trim()||C().teacher;
+ const cfg={n:Math.max(1,Math.min(20,+$("#isN").value||5)),len:Math.max(0.25,+$("#isL").value||5),unit:$("#isU").value,juz};
+ if(!s)return;const dup=EXAMS.find(e=>e.sid===s.id&&!e.done&&e.type==="juz"&&e.juz===juz);if(dup){toast(T("issueDup"));return}
+ toast(T("loadingQ"));let qs=null;try{qs=await genQs(s,"juz",cfg)}catch(e){console.error(e);toast(T("qFail"));return}if(!qs){toast(T("none"));return}
+ const c={...cfg};delete c.juz;const ex={id:uid(),sid:s.id,type:"juz",juz,date,month:date.slice(0,7),qs,cfg:c,taj:15,ada:5,notes:"",done:false,examiner,issued:true,status:"issued",issuedOn:todayStr(),issuedBy:ME.name||""};
+ EXAMS.push(ex);saveExam(ex);$("#issueM")?.remove();toast(T("issueDone",{n:s.name,d:fmtDate(date,LANG,{day:"numeric",month:"short"})}));if(tab==="test")rTest();
+ if(print)issuePdf(ex)}
+async function issuePaper(ex,L){const s=stuById(ex.sid)||{name:"",adm:""},ar=L==="ar",N=n=>ar?arD(n):n;
+ const ss=[...new Set(ex.qs.map(q=>sa(q.ids[0])[0]))],tx={};await Promise.all(ss.map(async x=>{try{tx[x]=await surahText(x)}catch(e){tx[x]=[]}}));
+ const open=q=>{const[su,a]=sa(q.ids[0]);return String((tx[su]||[])[a-1]||"").split(" ").filter(Boolean).slice(0,5).join(" ")};
+ const title=ar?`ورقة اختبار الجزء ${arD(ex.juz)}`:`Juz ${ex.juz} exam paper`;
+ return`<div class="paper ${ar?"":"en"}" dir="${ar?"rtl":"ltr"}">${paperHead(title,ar?"قسم القرآن الكريم":"Section: The Noble Quran",L)}
+ <div class="pf"><div class="lines"><div><b>${ar?"الإسم:":"Name:"}</b>${esc(s.name)} <span class="tiny" dir="ltr">· ${esc(s.adm)}</span></div><div><b>${ar?"اسم الحلقة":"Halaqa"}</b>${esc(ar?C().ar:C().name)}</div>
+ <div><b>${ar?"الجزء":"Juz"}</b>${N(ex.juz)}</div><div><b>${ar?"تاريخ الاختبار":"Exam date"}</b>${esc(fmtDate(ex.date,L,{weekday:"long",day:"numeric",month:"long",year:"numeric"}))}</div><div><b>${ar?"المختبِر":"Examiner"}</b>${esc(ar?arName(ex.examiner):ex.examiner||"")}</div></div>
+ <div class="score"><span class="v">&nbsp;</span><span class="t">100</span></div></div>
+ <table class="ptab issq"><thead><tr><th>${ar?"س":"Q"}</th><th>${ar?"موضع السؤال":"Question"}</th><th>${ar?"بداية السؤال":"Opening words"}</th><th>${ar?"ص":"Page"}</th><th>${ar?"رجوع":"Self-corr."}${SYM.ruj}</th><th>${ar?"فتح":"Prompted"}${SYM.fath}</th><th>${ar?"لحن":"Error"}${SYM.lahn}</th><th style="width:22%">${ar?"الملاحظات":"Remarks"}</th></tr></thead><tbody>
+ ${ex.qs.map((q,i)=>{const f=q.ids[0],l=q.ids[q.ids.length-1],p1=pageOf(f),p2=pageOf(l);return`<tr><td><b>${N(i+1)}</b></td><td style="text-align:start">${esc(rangeLabel(f,l,L))}</td><td class="ar" dir="rtl" style="font-family:'Amiri Quran',Amiri,serif;font-size:17px">${esc(open(q))} …</td><td>${N(p1)}${p2!==p1?"–"+N(p2):""}</td><td></td><td></td><td></td><td></td></tr>`}).join("")}</tbody></table>
+ <table class="ptab issb"><tbody><tr><td><b>${ar?"الحفظ":"Memorisation"}</b><div class="box"></div><span class="tiny">/ ${N(80)}</span></td><td><b>${ar?"أحكام التجويد":"Tajweed"}</b><div class="box"></div><span class="tiny">/ ${N(15)}</span></td><td><b>${ar?"الأداء":"Performance"}</b><div class="box"></div><span class="tiny">/ ${N(5)}</span></td><td><b>${ar?"المجموع":"Total"}</b><div class="box"></div><span class="tiny">/ ${N(100)}</span></td><td><b>${ar?"النتيجة":"Result"}</b><div class="tiny" style="margin-top:6px">☐ ${ar?"ناجح":"Passed"} &nbsp; ☐ ${ar?"لم ينجح":"Not passed"}</div><span class="tiny">${ar?"درجة النجاح":"Pass mark"} ${N(SET.pass)}</span></td></tr></tbody></table>
+ <div class="tiny" style="margin:6px 0">${ar?`الخصم: رجوع −${SET.ded.ruj} · فتح −${SET.ded.fath} · لحن −${SET.ded.lahn} · تجويد −${SET.ded.taj??0.5} لكل خطأ`:`Deductions per mistake: self-correction −${SET.ded.ruj} · prompted −${SET.ded.fath} · error −${SET.ded.lahn} · tajweed −${SET.ded.taj??0.5}`}</div>
+ <div class="pfoot"><div>${ar?"المختبِر":"Examiner"}: ${esc(ar?arName(ex.examiner):ex.examiner||"")}</div><div>${ar?"التوقيع":"Signature"}</div><div>${ar?"مشرف الحلقات":"Halaqat supervisor"}</div></div></div>`}
+async function issuePdf(ex){const t=document.createElement("div");t.innerHTML=await issuePaper(ex,LANG);savePdf(t.firstElementChild,`Manahil-exam-paper-${(stuById(ex.sid)?.adm||"").replace(/\s/g,"")}-juz${ex.juz}-${ex.date}.pdf`)}
+function issueMsg(ex,s){const d=fmtDate(ex.date,"en",{weekday:"long",day:"numeric",month:"long"});
+ return`Exam notice — Manahil Education Centre: ${s.name} will sit the Juz ${ex.juz} memorisation test on ${d}. Please help them revise the juz at home.\n\nOgeysiis imtixaan — Manahil: ${s.name} wuxuu galayaa imtixaanka xifdiga Juzka ${ex.juz} ${d}. Fadlan guriga kala dib-u-eeg juzka.`}
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-issue]");if(!b)return;const a=b.dataset.issue,ex=b.dataset.id&&EXAMS.find(x=>x.id===b.dataset.id);
+ if(a==="new"){issueForm();return}if(a==="close"){$("#issueM")?.remove();return}
+ if(a==="go"||a==="goprint"){b.disabled=true;await issueCreate(a==="goprint");b.disabled=false;return}
+ if(!ex)return;
+ if(a==="paper"){issuePdf(ex);return}
+ if(a==="notify"){const s=stuById(ex.sid);if(!s)return;const n=waNum(s.phone);if(!n){toast(T("noPhone"));return}window.open(`https://wa.me/${n}?text=${encodeURIComponent(issueMsg(ex,s))}`,"_blank","noopener");return}
+ if(a==="cancel"){if(!b.dataset.sure){b.dataset.sure=1;b.textContent=T("confirmDel");setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent=T("cancel")}},4000);return}
+  delClips(ex);EXAMS=EXAMS.filter(x=>x!==ex);EXRAW=EXRAW.filter(x=>x.id!==ex.id);S.del("exams",ex.id);toast(T("issueCancelled"));rTest()}},true);
+document.addEventListener("change",e=>{if(e.target.id==="isStu"){issueSync()}if(e.target.id==="isJuz")e.target.dataset.touched=1});
+
+/* ---- issue an exam session: random students, voice recording, report cards to parents ---- */
+const BAT={n:4,type:"juz",due:true,rec:true,picked:null};
+const batEligible=type=>STU.filter(s=>s.syl&&s.st&&!s.st.finished&&qPool(s,type).length);
+function batPick(){const el=batEligible(BAT.type),sh=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+ let list=BAT.due&&BAT.type==="juz"?[...sh(el.filter(s=>s.st.testDue)),...sh(el.filter(s=>!s.st.testDue))]:sh(el);
+ list=list.filter(s=>!(BAT.type==="juz"&&openExamFor(s.id)));BAT.picked=list.slice(0,Math.max(1,Math.min(20,BAT.n))).map(s=>s.id)}
+function batSwap(sid){const el=batEligible(BAT.type).filter(s=>!BAT.picked.includes(s.id)&&!(BAT.type==="juz"&&openExamFor(s.id)));const i=BAT.picked.indexOf(sid);if(i<0)return;
+ if(!el.length){toast(T("batNoMore"));return}BAT.picked[i]=el[Math.floor(Math.random()*el.length)].id}
+async function batIssue(){const ids=(BAT.picked||[]).filter(id=>stuById(id));if(!ids.length)return;const batch=uid(),cfg={n:SET.nQ,len:SET.qLines||5,unit:"line"};toast(T("batWork"));let made=0;
+ for(const sid of ids){const s=stuById(sid);try{const qs=await genQs(s,BAT.type,cfg);if(!qs)continue;
+  const ex={id:uid(),sid,type:BAT.type,juz:BAT.type==="juz"?s.st.juz:null,...(BAT.type==="juz"?{due:!!s.st.testDue}:{}),date:todayStr(),month:todayStr().slice(0,7),qs,cfg,taj:15,ada:5,notes:"",done:false,examiner:C().teacher,batch,batchAt:new Date().toISOString(),recAuto:BAT.rec,ord:made};
+  EXAMS.push(ex);S.set("exams",ex.id,ex);made++}catch(e){console.error(e)}}
+ BAT.picked=null;toast(T("batDone",{n:made}));rTest()}
+function batches(){const g={};for(const e of EXAMS.filter(x=>x.batch&&exIn(x)))(g[e.batch]=g[e.batch]||[]).push(e);
+ return Object.values(g).map(l=>l.sort((a,b)=>(a.ord||0)-(b.ord||0))).sort((a,b)=>(b[0].batchAt||"")>(a[0].batchAt||"")?1:-1)}
+const batNext=ex=>ex.batch?EXAMS.find(x=>x.batch===ex.batch&&!x.done&&x.id!==ex.id):null;
+const paperFile=ex=>`Manahil-${(stuById(ex.sid)?.adm||"").replace(/\s/g,"")}-${ex.type==="juz"?"juz"+ex.juz:"monthly"}-${ex.date}.pdf`;
+const paperEl=ex=>{const t=document.createElement("div");t.innerHTML=examPaper(ex,"ar");return t.firstElementChild};
+function batSend(ex){const s=stuById(ex.sid);if(!s)return;ex.sentAt=ex.sentAt||null;sendDlg(s,()=>paperEl(ex),paperFile(ex),examMsg(ex,s));const b=$("#sendPdf");if(b)b.addEventListener("click",()=>{ex.sentAt=new Date().toISOString();saveExam(ex)},{once:true});
+ document.querySelectorAll("#sendM a[href*='wa.me']").forEach(a=>a.addEventListener("click",()=>{ex.sentAt=new Date().toISOString();saveExam(ex);if(tab==="test"&&!EXO)rTest()},{once:true}))}
+function batchCard(){const el=batEligible(BAT.type),P=BAT.picked,bs=batches();
+ return`<section class="card batc" style="padding:14px;margin-bottom:14px"><div class="row" style="align-items:flex-start"><div style="flex:1"><h2 style="margin:0">📝 ${esc(T("batTitle"))}</h2><p class="note" style="margin:4px 0 0">${esc(T("batSub"))}</p></div><button class="btn" data-issue="new">＋ ${esc(T("issueBtn"))}</button></div>
+ <div class="row" style="align-items:flex-end"><label class="fld">${esc(T("batN"))}<input type="number" id="batN" min="1" max="20" value="${BAT.n}" style="width:90px"></label>
+ <label class="fld">${esc(T("batType"))}<select id="batT"><option value="juz"${BAT.type==="juz"?" selected":""}>${esc(T("juzTest"))}</option><option value="monthly"${BAT.type==="monthly"?" selected":""}>${esc(T("monthly"))}</option></select></label>
+ <label class="chk"><input type="checkbox" id="batD" ${BAT.due?"checked":""} ${BAT.type!=="juz"?"disabled":""}> ${esc(T("batDue"))}</label><label class="chk"><input type="checkbox" id="batR" ${BAT.rec?"checked":""}> 🎙 ${esc(T("batRec"))}</label>
+ <button class="btn gold" data-bat="pick">🎲 ${esc(T(P?"batRepick":"batPick"))}</button></div>
+ <p class="note">${esc(T("batPool",{n:el.length}))}</p>
+ ${P?`<div class="batp">${P.map((id,i)=>{const s=stuById(id);return s?`<span class="bchip"><b>${i+1}.</b> ${esc(s.name)} <small>${esc(BAT.type==="juz"?T("juz")+" "+s.st.juz:"")}${s.st.testDue&&BAT.type==="juz"?" · "+esc(T("batIsDue")):""}</small><button class="ib" data-batswap="${esc(id)}" title="${esc(T("batSwap"))}" aria-label="${esc(T("batSwap"))}">↻</button><button class="ib" data-batrm="${esc(id)}" aria-label="×">×</button></span>`:""}).join("")}</div>
+ <div class="acts" style="margin-top:10px"><button class="btn pri" data-bat="issue">${esc(T("batIssue",{n:P.length}))}</button><button class="btn" data-bat="cancel">${esc(T("cancel"))}</button></div>`:""}
+ ${bs.length?bs.slice(0,6).map(l=>{const done=l.filter(e=>e.done).length,sent=l.filter(e=>e.sentAt).length;return`<div class="bsess"><div class="bsh"><b>${esc(fmtDate(l[0].date,LANG,{weekday:"short",day:"numeric",month:"short"}))}</b> · ${esc(l[0].type==="juz"?T("juzTest"):T("monthly"))} · <span>${esc(T("batProg",{d:done,t:l.length}))}</span> · <span>${esc(T("batSent",{d:sent,t:done}))}</span>${done?`<button class="btn sm" data-batall="${esc(l[0].batch)}">${svg("pdf")}${esc(T("batAllPdf"))}</button>`:""}</div>
+ <div class="scroll"><table class="grid"><tbody>${l.map(e=>{const s=stuById(e.sid);return`<tr><td><b>${esc(s?.name||"")}</b> <span class="note">${esc(e.type==="juz"?T("juz")+" "+e.juz:"")}</span></td><td>${e.done?`<b>${e.total}</b>/100 <span class="pass ${e.pass?"y":"n"}">${esc(T(e.pass?"passed":"failed"))}</span>`:`<span class="note">${esc(T("batWait"))}</span>`}</td><td>${(e.clips||[]).length?"🎙 "+e.clips.length:""}</td>
+ <td style="text-align:end;white-space:nowrap">${e.done?`<button class="btn sm pri" data-batsend="${esc(e.id)}">${svg("wa")}${esc(T(e.sentAt?"batResend":"batSendOne"))}</button>${e.sentAt?' <span class="note">✓</span>':""}`:`<button class="btn sm gold" data-batopen="${esc(e.id)}">${svg("test")}${esc(T((e.qs||[]).some(q=>Object.keys(q.mk||{}).length)||(e.clips||[]).length?"openTest":"startTest"))}</button>`} <button class="btn sm" data-openex="${esc(e.id)}">${esc(T("batView"))}</button></td></tr>`}).join("")}</tbody></table></div></div>`}).join(""):""}${issueSection()}</section>`}
+function batFinished(ex){if(!ex.batch)return;EXV.view="card";drawExam();setTimeout(()=>{if(EXO===ex.id)batSend(ex)},500)}
+function batOpen(id){const ex=EXAMS.find(x=>x.id===id);if(!ex)return;$("#sendM")?.remove();$("#exM")?.remove();openExam(id);if(ex.recAuto&&!ex.done&&!REC)recStart(ex)}
+document.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.bat){const a=b.dataset.bat;if(a==="pick"){batPick();if(!BAT.picked.length){BAT.picked=null;toast(T("batNone"))}rTest()}if(a==="cancel"){BAT.picked=null;rTest()}if(a==="issue")await batIssue();return}
+ if(b.dataset.batswap){batSwap(b.dataset.batswap);rTest();return}
+ if(b.dataset.batrm){BAT.picked=BAT.picked.filter(x=>x!==b.dataset.batrm);if(!BAT.picked.length)BAT.picked=null;rTest();return}
+ if(b.dataset.batopen){batOpen(b.dataset.batopen);return}
+ if(b.dataset.batsend){const ex=EXAMS.find(x=>x.id===b.dataset.batsend);if(ex)batSend(ex);return}
+ if(b.dataset.batnext){const ex=curEx(),nx=ex&&batNext(ex);if(!nx)return;if(REC)await recStop(true);batOpen(nx.id);return}
+ if(b.dataset.batall){const l=EXAMS.filter(x=>x.batch===b.dataset.batall&&x.done);for(const ex of l)await savePdf(paperEl(ex),paperFile(ex));return}
+},true);
+document.addEventListener("change",e=>{const id=e.target.id;if(id==="batN"){BAT.n=Math.max(1,Math.min(20,+e.target.value||4));if(BAT.picked){batPick();rTest()}}
+ if(id==="batT"){BAT.type=e.target.value;BAT.picked=null;rTest()}if(id==="batD"){BAT.due=e.target.checked;if(BAT.picked){batPick();rTest()}}if(id==="batR")BAT.rec=e.target.checked});
 
 /* ================= boot ================= */
 try{document.documentElement.style.setProperty("--wm",`url("${IMG.crest}")`)}catch(e){}
