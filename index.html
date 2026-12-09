@@ -636,6 +636,15 @@ body.pmode{overflow:hidden}
 .rqrow{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid #efe4cf;border-radius:12px;padding:10px 12px;margin-top:8px;background:#fffdf8}
 .rqwho{display:flex;flex-direction:column;min-width:200px}.rqwho small{color:#6b5e55}.rqact{display:flex;gap:6px;flex-wrap:wrap}
 .rqn{display:inline-flex;min-width:22px;height:22px;border-radius:11px;background:#a11d2f;color:#fff;font-size:12px;align-items:center;justify-content:center;padding:0 6px;vertical-align:middle}
+/* loading splash: hides the app until it is ready */
+#boot{position:fixed;inset:0;z-index:9990;display:flex;align-items:center;justify-content:center;background:radial-gradient(600px 420px at 50% 45%,rgba(201,162,39,.18),transparent 70%),linear-gradient(160deg,#5a0f1b,#2a0710);color:#f3dfae;transition:opacity .3s}
+#boot.out{opacity:0;pointer-events:none}
+#boot .bootin{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+#boot img{width:110px;height:110px;border-radius:50%;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+#boot .bootcal{font-family:Amiri,serif;font-size:30px;color:#e2b864;margin-top:6px}#boot b{font-size:12px;letter-spacing:4px;color:#f3dfae}
+#boot p{margin:4px 0 0;font-size:14px;color:#d8c39a}
+#boot .bspin{width:34px;height:34px;border-radius:50%;border:3px solid rgba(226,184,100,.25);border-top-color:#e2b864;animation:bspin .9s linear infinite;margin-top:14px}
+@keyframes bspin{to{transform:rotate(360deg)}}
 
 #gate{position:fixed;inset:0;z-index:9999;overflow:auto;background:#f6f1e7;font-family:Figtree,Amiri,system-ui,sans-serif;color:#2a1d17}
 #gate.hide{display:none}
@@ -687,6 +696,7 @@ body.pmode{overflow:hidden}
 </style>
 </head>
 <body>
+<div id="boot"><div class="bootin"><div class="bspin"></div></div></div>
 <div class="app">
 <aside class="side">
   <div class="brand">
@@ -865,7 +875,7 @@ const I18N = {
 const CFG=window.MANAHIL_CONFIG||{};const OWN=(CFG.owners||[]).map(e=>String(e).trim().toLowerCase());
 let done;const READY=new Promise(r=>done=r);
 window.claude={use:k=>READY.then(x=>x?(x[k]||null):null)};
-const V="10.12.2",SDK=["app","auth","firestore"].map(n=>`https://www.gstatic.com/firebasejs/${V}/firebase-${n}-compat.js`);
+const V="10.12.2",MOD=n=>`https://www.gstatic.com/firebasejs/${V}/firebase-${n}.js`;let AM=null,FM=null,AUTH=null;
 const load=src=>new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>no(new Error("load "+src));document.head.appendChild(s)});
 const ar=()=>{try{return localStorage.getItem("mnh-lang")==="ar"}catch(e){return false}};
 const L=(en,a)=>ar()?a:en;
@@ -903,7 +913,7 @@ function hideGate(){if(gate)gate.classList.add("hide")}
 function friendly(e){const c=(e&&e.code)||"";return({"auth/invalid-credential":L("Wrong email or password.","البريد أو كلمة المرور غير صحيحة."),"auth/wrong-password":L("Wrong email or password.","البريد أو كلمة المرور غير صحيحة."),"auth/user-not-found":L("No account with this email — create one first.","لا يوجد حساب بهذا البريد — أنشئ حسابًا أولًا."),"auth/email-already-in-use":L("This email already has an account — sign in instead.","لهذا البريد حساب — سجّل الدخول."),"auth/weak-password":L("Use at least 6 characters.","استخدم ٦ أحرف على الأقل."),"auth/popup-closed-by-user":"","auth/unauthorized-domain":L("This web address is not yet allowed in Firebase (Authentication → Settings → Authorized domains).","هذا العنوان غير مسموح في Firebase بعد."),"auth/network-request-failed":L("No internet connection.","لا يوجد اتصال بالإنترنت.")}[c]??((e&&e.message)||String(e)))}
 /* ---- two-step verification (Google Authenticator / TOTP) ---- */
 const QRLIB="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js";
-const TOTP=()=>window.firebase&&firebase.auth&&firebase.auth.TotpMultiFactorGenerator;
+const TOTP=()=>AM&&AM.TotpMultiFactorGenerator;
 function box2(html){showGate();const b=gate.querySelector(".gbox");b.innerHTML=`<div class="gport"><img alt="" src="${typeof IMG!=="undefined"?IMG.crest:""}"><span>${L("Manahil Quran Halaqa Portal","بوابة حلقات المناهل القرآنية")}</span></div>`+html;return b}
 function codeScreen(resolver,msg){
  const b=box2(`<h1>${L("Two-step verification","التحقق بخطوتين")}</h1><p class="gsub">${L("Open <b>Google Authenticator</b> on your phone and type the 6-digit code shown under <b>Manahil Halaqa</b>.","افتح تطبيق <b>Google Authenticator</b> واكتب الرمز المكوّن من ٦ أرقام الظاهر تحت <b>Manahil Halaqa</b>.")}</p>
@@ -914,7 +924,7 @@ function codeScreen(resolver,msg){
  b.querySelector("#gCodeF").onsubmit=async e=>{e.preventDefault();const code=inp.value.replace(/\D/g,"");const G=TOTP();
   const hint=resolver.hints.find(h=>h.factorId===(G&&G.FACTOR_ID))||resolver.hints[0];
   try{await resolver.resolveSignIn(G.assertionForSignIn(hint.uid,code))}catch(x){console.error(x);codeScreen(resolver,x.code==="auth/invalid-verification-code"?L("That code is not right. Wait for a new code and try again.","الرمز غير صحيح. انتظر رمزًا جديدًا وأعد المحاولة."):(x.message||String(x)))}}}
-function mfaCatch(x){if(x&&x.code==="auth/multi-factor-auth-required"&&x.resolver){codeScreen(x.resolver);return true}return false}
+function mfaCatch(x){if(x&&x.code==="auth/multi-factor-auth-required"){let r=x.resolver;try{r=r||AM.getMultiFactorResolver(AUTH,x)}catch(e){console.error(e)}if(r){codeScreen(r);return true}}return false}
 async function enrolScreen(auth,u,required,msg){
  if(!u.emailVerified){const b=box2(`<h1>${L("Confirm your email first","أكّد بريدك أولًا")}</h1><p class="gsub">${L("Two-step verification needs a confirmed email. Tap the button, open the link we send to ","يتطلب التحقق بخطوتين بريدًا مؤكدًا. اضغط الزر وافتح الرابط المرسل إلى ")}<b>${esc(u.email||"")}</b>${L(", then come back and tap “I've confirmed”.","، ثم ارجع واضغط «أكّدت».")}</p>
   <button class="gbtn p" id="gVer">${L("Send confirmation email","إرسال رسالة التأكيد")}</button><button class="gbtn g" id="gVer2">${L("I've confirmed","أكّدت")}</button><div class="glinks"><button type="button" id="gOut">${L("Sign out","تسجيل الخروج")}</button></div>`);
@@ -946,16 +956,24 @@ function pendingScreen(auth,u,req){const rej=req&&req.status==="rejected",W={adm
  const ag=b.querySelector("#gAgain");if(ag)ag.onclick=()=>location.reload();b.querySelector("#gOut").onclick=async()=>{await auth.signOut();location.reload()}}
 async function start(){
  if(!CFG.firebase||!CFG.firebase.apiKey||/PASTE/.test(CFG.firebase.apiKey)){document.body.insertAdjacentHTML("beforeend",`<div id="gate"><div class="gbox"><h1>Setup needed</h1><p class="gsub">Open <b>config.js</b> and paste your Firebase settings (see README).</p></div></div>`);return}
- try{for(const s of SDK)await load(s)}catch(e){showGate(L("Could not reach the sign-in service. Check the internet connection and reload.","تعذّر الوصول إلى خدمة الدخول. تحقق من الاتصال ثم أعد التحميل."),true);return}
- firebase.initializeApp(CFG.firebase);const auth=firebase.auth(),fs=firebase.firestore();
- try{await fs.enablePersistence({synchronizeTabs:true})}catch(e){}
+ let appM;try{[appM,AM,FM]=await Promise.all([import(MOD("app")),import(MOD("auth")),import(MOD("firestore"))])}catch(e){console.error(e);showGate(L("Could not reach the sign-in service. Check the internet connection and reload.","تعذّر الوصول إلى خدمة الدخول. تحقق من الاتصال ثم أعد التحميل."),true);return}
+ const app=appM.initializeApp(CFG.firebase),A=AM.getAuth(app);AUTH=A;
+ let F0;try{F0=FM.initializeFirestore(app,{localCache:FM.persistentLocalCache({tabManager:FM.persistentMultipleTabManager()})})}catch(e){F0=FM.getFirestore(app)}
+ /* small wrappers so the rest of the code keeps the familiar shape */
+ const W=u=>{if(!u||u._w)return u;u._w=1;u.sendEmailVerification=o=>AM.sendEmailVerification(u,o);u.updateProfile=p=>AM.updateProfile(u,p);try{u.multiFactor=AM.multiFactor(u)}catch(e){}return u};
+ const auth={get currentUser(){return W(A.currentUser)},signOut:()=>AM.signOut(A),onAuthStateChanged:cb=>AM.onAuthStateChanged(A,u=>cb(W(u))),
+  signInWithEmailAndPassword:(e,p)=>AM.signInWithEmailAndPassword(A,e,p),createUserWithEmailAndPassword:async(e,p)=>{const c=await AM.createUserWithEmailAndPassword(A,e,p);W(c.user);return c},
+  sendPasswordResetEmail:e=>AM.sendPasswordResetEmail(A,e),getRedirectResult:()=>Promise.resolve(null)};
+ const dsnap=(id,d)=>({id,exists:d.exists(),data:()=>d.data()});
+ const dw=(col,id)=>{const r=FM.doc(F0,col,id);return{get:async()=>dsnap(id,await FM.getDoc(r)),set:(b,o)=>FM.setDoc(r,b,o||{}),delete:()=>FM.deleteDoc(r),onSnapshot:(cb,er)=>FM.onSnapshot(r,d=>cb(dsnap(id,d)),er)}};
+ const qs=sn=>({docs:sn.docs.map(d=>({id:d.id,exists:true,data:()=>d.data()}))});
+ const qw=(col,cons)=>{const q=()=>cons.length?FM.query(FM.collection(F0,col),...cons):FM.collection(F0,col);return{where:(f,op,v)=>qw(col,[...cons,FM.where(f,op,v)]),get:async()=>qs(await FM.getDocs(q())),onSnapshot:(cb,er)=>FM.onSnapshot(q(),sn=>cb(qs(sn)),er),doc:id=>dw(col,id)}};
+ const fs={collection:col=>qw(col,[])};
  let mode="in";
  document.addEventListener("click",async e=>{const b=e.target.closest("#gate button");if(!b)return;
   if(b.dataset.grole){try{sessionStorage.setItem("mnh-role",b.dataset.grole)}catch(x){}const keep=document.getElementById("gEmail").value;showGate();document.getElementById("gEmail").value=keep;return}
   if(b.id==="gEye"){const p=document.getElementById("gPass");p.type=p.type==="password"?"text":"password";return}
   if(b.dataset.gl){try{localStorage.setItem("mnh-lang",b.dataset.gl)}catch(x){}location.reload();return}
-  if(b.id==="gGoogle"){try{const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});
-    if(/iPhone|iPad|Android/i.test(navigator.userAgent))await auth.signInWithRedirect(p);else await auth.signInWithPopup(p)}catch(x){if(mfaCatch(x))return;const m=friendly(x);if(m)showGate(m,true)}}
   if(b.id==="gNew"){mode=mode==="in"?"new":"in";document.getElementById("gName").classList.toggle("hide",mode==="in");document.getElementById("gIn").textContent=mode==="in"?L("Sign in","تسجيل الدخول"):L("Create account","إنشاء الحساب");b.textContent=mode==="in"?L("Create an account","إنشاء حساب"):L("I already have an account","لدي حساب")}
   if(b.id==="gForgot"){const em=document.getElementById("gEmail").value.trim();if(!em){showGate(L("Type your email first, then press “Forgot password?”.","اكتب بريدك أولًا ثم اضغط «نسيت كلمة المرور؟»."),true);return}
     try{await auth.sendPasswordResetEmail(em);showGate(L("A reset link was sent to ","أُرسل رابط إعادة التعيين إلى ")+em)}catch(x){showGate(friendly(x),true)}}});
@@ -980,10 +998,9 @@ async function start(){
    pendingScreen(auth,u,req);return}
   const role0=owner?"admin":(st&&st.role)||"none",factors=(u.multiFactor&&u.multiFactor.enrolledFactors)||[];
   let second=null;try{const t=await u.getIdTokenResult();second=t.claims&&t.claims.firebase&&t.claims.firebase.sign_in_second_factor}catch(e){}
-  if((role0!=="none"||sids.length)&&TOTP()){
-   if(!factors.length){const err=await enrolScreen(auth,u,true);if(!err)return;
-    if(!/operation-not-allowed|admin-restricted|not-enabled|configuration/i.test((err.code||"")+(err.message||""))){showGate(err.message||String(err),true);return}
-    console.warn("Two-step not switched on in Firebase yet; continuing without it.")}
+  if(!TOTP()){await auth.signOut();showGate(L("Two-step verification could not start. Check the internet connection and reload.","تعذّر بدء التحقق بخطوتين. تحقق من الاتصال ثم أعد التحميل."),true);return}
+  {
+   if(!factors.length){const err=await enrolScreen(auth,u,true);if(!err)return;showGate(L("Two-step verification could not be set up: ","تعذّر إعداد التحقق بخطوتين: ")+(err.message||String(err)),true);return}
    else if(!second){await auth.signOut();showGate(L("Please sign in again and enter your Google Authenticator code.","سجّل الدخول مرة أخرى وأدخل رمز Google Authenticator."));return}}
   booted=true;hideGate();
   try{if(sessionStorage.getItem("mnh-mfa-done")){sessionStorage.removeItem("mnh-mfa-done")}}catch(e){}
@@ -1018,6 +1035,8 @@ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const AD="٠١٢٣٤٥٦٧٨٩";const arD=n=>String(n).replace(/\d/g,d=>AD[d]);
 let LANG=(()=>{try{return localStorage.getItem("mnh-lang")||"en"}catch(e){return"en"}})();
 const T=(k,v={},lang=LANG)=>{const e=I18N[k];let s=e?e[lang==="ar"?1:0]:k;for(const x in v)s=s.split("{"+x+"}").join(v[x]);return s};
+const bootShow=()=>{let d=document.getElementById("boot");if(d&&d.dataset.f)return;if(!d){d=document.createElement("div");d.id="boot";(document.body||document.documentElement).appendChild(d)}d.dataset.f=1;d.innerHTML=`<div class="bootin"><img alt="" src="${typeof IMG!=="undefined"?IMG.crest:""}"><div class="bootcal">مركز المناهل التعليمي</div><b>MANAHIL EDUCATION CENTRE</b><div class="bspin"></div><p>${LANG==="ar"?"جارٍ التحميل…":"Loading…"}</p></div>`};
+const bootDone=()=>{const b=document.getElementById("boot");if(b){b.classList.add("out");setTimeout(()=>b.remove(),350)}};
 const ICON={shield:'<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>',star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.5c2.6 0 4.4 1.5 5 4.5"/>',clip:'<path d="M9 3h6v3H9z"/><path d="M6 5h12v16H6z"/><path d="M9 12l2 2 4-4"/>',check:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',sheetI:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 4v16"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',nr:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',nc:'<path d="M7 7l10 10M17 7L7 17"/>',rp:'<path d="M4 12a8 8 0 108-8H8M8 1v4h4" transform="translate(0 1)"/>',
  book:'<path d="M12 6c-2-1.5-5-2-8-1.5v14c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-14c-3-.5-6 0-8 1.5zM12 6v14"/>',pdf:'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
  wa:'<path d="M4 20l1.3-4A8 8 0 1112 20a8 8 0 01-4-1.1z"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',test:'<path d="M9 4h6v3H9zM6 6h12v15H6zM9 12l2 2 4-4"/>'};
@@ -2225,13 +2244,13 @@ const dget=async(col,id)=>{try{const d=await DB.collection(col).doc(id).get();re
 const dq=async(col,sid)=>{try{const sn=await DB.collection(col).where("sid","==",sid).get();return sn.docs.map(d=>({id:d.id,...d.data()}))}catch(e){console.error(col,e);return[]}};
 async function parentBoot(){const P=window.SITE.parent;document.body.classList.add("pmode");
  const box=document.createElement("div");box.id="pportal";document.body.appendChild(box);box.innerHTML=`<div class="loading">${esc(T("loadingQ"))}</div>`;
- if(!P.verified){pVerify(box);return}
+ if(!P.verified){pVerify(box);bootDone();return}
  try{const sn=await DB.collection("classes").get();CLASSES=Object.fromEntries(sn.docs.map(d=>[d.id,d.data()]))}catch(e){}
  PAR.kids=(await Promise.all((P.sids||[]).map(id=>dget("students",id)))).filter(Boolean);
  RAWSTU=ALLSTU=STU=PAR.kids;
  for(const s of PAR.kids){const[rec,ex,ce,di]=await Promise.all([dq("rec",s.id),dq("exams",s.id),dq("certs",s.id),dq("disc",s.id)]);PAR.data[s.id]={rec,ex:ex.filter(e=>e.done),ce,di}}
  EXAMS=EXRAW=PAR.kids.flatMap(s=>PAR.data[s.id].ex);CERTS=CERTRAW=PAR.kids.flatMap(s=>PAR.data[s.id].ce);DISC=DISCRAW=PAR.kids.flatMap(s=>PAR.data[s.id].di);
- PAR.sel=PAR.kids[0]?.id||null;rParent()}
+ PAR.sel=PAR.kids[0]?.id||null;rParent();bootDone()}
 function pHead(){return`<header class="phd"><img class="pcr" alt="" src="${IMG.crest}"><div class="pt"><img class="pcl" alt="مركز المناهل التعليمي" src="${IMG.calli}"><b>${esc(T("parTitle"))}</b></div>
  <div class="pme"><span>${esc(ME.email||"")}</span><button class="btn sm" data-plang="${LANG==="ar"?"en":"ar"}">${LANG==="ar"?"English":"العربية"}</button>${window.SITE&&!window.SITE.mfa&&window.SITE.enrol?`<button class="btn sm" data-pmfa="1">🔐 ${esc(T("parMfa"))}</button>`:""}<button class="btn sm" data-pout="1">${esc(T("signOut"))}</button></div></header>`}
 function pVerify(box){box.innerHTML=pHead()+`<section class="card pcard" style="text-align:center"><h2>✉️ ${esc(T("parVerT"))}</h2><p>${esc(T("parVerP",{e:ME.email||""}))}</p><button class="btn gold" data-pver="1">${esc(T("parVerSend"))}</button> <button class="btn" data-pre="1">${esc(T("parVerDone"))}</button></section>`}
@@ -2310,7 +2329,7 @@ $("#dt").value=date;applyLang();navCls();tabs();
 function subRecs(){if(unPrev)unPrev();PREVBY={};unPrev=S.sub("rec",[["date",">=",dAdd(date,-14)],["date","<",date]],list=>{const by={};for(const r of list){if(r.date>=date)continue;if(!by[r.sid]||by[r.sid].date<r.date)by[r.sid]=r}PREVBY=by;if(tab==="sheet"&&!MUS){const ae=document.activeElement;if(!(ae&&ae.closest("#v-sheet")&&ae.matches("input,textarea,select")))rSheet()}});
  if(unRec)unRec();RECS={};unRec=S.sub("rec",[["date","==",date]],list=>{const fresh={};for(const r of list)if(r.date===date)fresh[r.sid]=r;
  for(const sid in RECS)if(saveT[sid]&&RECS[sid])fresh[sid]=RECS[sid];RECS=fresh;if(tab==="dash"&&!EXO)rDash();if(tab==="home"&&!EXO)rHome();const ae=document.activeElement;if(tab==="sheet"&&!MUS&&!(ae&&ae.closest("#v-sheet")&&ae.matches("input,textarea,select")))rSheet()})}
-try{await new Promise(r=>setTimeout(r,0));const meta=await import(QM_URL);Q={S:meta.SurahList,P:meta.PageList,J:meta.JuzList,H:meta.HizbQuarterList}}catch(e){console.error(e);$("#v-"+tab).innerHTML=`<div class="loading">${esc(T("qFail"))}</div>`;return}
+bootShow();try{await new Promise(r=>setTimeout(r,0));const meta=await import(QM_URL);Q={S:meta.SurahList,P:meta.PageList,J:meta.JuzList,H:meta.HizbQuarterList}}catch(e){console.error(e);$("#v-"+tab).innerHTML=`<div class="loading">${esc(T("qFail"))}</div>`;bootDone();return}
 try{if(!DEMO&&window.claude&&claude.use){[DB,DL,USER]=await Promise.all([claude.use("db"),claude.use("downloads"),claude.use("user")])}}catch(e){console.error(e)}
 if(!DEMO&&DB&&window.SITE&&window.SITE.parent){try{const me=await USER.me();Object.assign(ME,{id:me.id,name:me.name||"",email:me.email||null,role:"parent",admin:false,cls:[],ready:true})}catch(e){}await parentBoot();return}
 if(DEMO)demoBoot();else dbNote(!DB);
@@ -2325,7 +2344,7 @@ S.sub("students",[],list=>{RAWSTU=list;ALLSTU=ME.ready?list.filter(s=>allowedCls
 S.sub("exams",[],list=>{const keep=EXO&&curEx();EXRAW=list;EXAMS=list.filter(visSid);if(keep){const i=EXAMS.findIndex(e=>e.id===keep.id);if(i>=0)EXAMS[i]=keep;else EXAMS.push(keep)}if(!EXO&&tab==="test")rTest()});
 S.sub("certs",[],list=>{CERTRAW=list;CERTS=list.filter(visSid);if(tab==="cert"&&!$("#certM"))rCert()});
 S.sub("disc",[],list=>{DISCRAW=list;DISC=list.filter(visSid);if(tab==="disc"&&!document.activeElement?.closest("#v-disc input,#v-disc select"))rDisc()});
-subRecs();render();
+subRecs();render();bootDone();
 })();
 
 </script>
