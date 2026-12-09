@@ -634,21 +634,45 @@ body.pmode{overflow:hidden}
 #pportal .pfoot{text-align:center;font-size:11px;color:#8a6416;letter-spacing:.5px;padding:0 12px}
 @media (max-width:600px){#pportal .pme span{display:none}#pportal .pstu h1{font-size:20px}#pportal .pcard{padding:12px}}
 
-#gate{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:20px;overflow:auto;background:radial-gradient(1200px 600px at 20% -10%,#7a1a2a 0%,transparent 60%),linear-gradient(160deg,#4a0d18,#2a0710);font-family:Figtree,Amiri,system-ui,sans-serif}
+#gate{position:fixed;inset:0;z-index:9999;overflow:auto;background:#f6f1e7;font-family:Figtree,Amiri,system-ui,sans-serif;color:#2a1d17}
 #gate.hide{display:none}
 #gate[dir=rtl],#gate[dir=rtl] *{font-family:Amiri,Figtree,serif}
-.gbox{width:min(420px,100%);background:#fffdf8;border-radius:22px;padding:28px 24px 18px;box-shadow:0 30px 80px rgba(0,0,0,.35);text-align:center;border-top:5px solid #c9a227}
-.gcrest{width:84px;height:84px;border-radius:50%}.gcalli{display:block;width:220px;max-width:80%;margin:6px auto 2px}
-.gbox h1{font-size:22px;margin:8px 0 2px;color:#5a0f1b}.gsub{color:#6b5e55;margin:0 0 14px;font-size:15px}
+.gsplit{display:grid;grid-template-columns:1fr 1fr;min-height:100%}
+/* left: Manahil panel */
+.gart{background:radial-gradient(700px 500px at 50% 45%,rgba(201,162,39,.16),transparent 70%),linear-gradient(160deg,#5a0f1b,#2a0710);color:#f3dfae;padding:22px;display:flex}
+.gartin{flex:1;border:1px solid rgba(201,162,39,.45);border-radius:26px;box-shadow:inset 0 0 0 6px rgba(201,162,39,.08);padding:34px 30px 18px;display:flex;flex-direction:column;
+ background-image:repeating-linear-gradient(0deg,transparent 0 76px,rgba(255,255,255,.035) 76px 77px)}
+.gbrand{display:flex;align-items:center;gap:14px}.gbl{width:62px;height:62px;border-radius:16px;background:#fffdf8;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.3)}.gbl img{width:50px;height:50px;border-radius:50%}
+.gbrand b{font-family:Alegreya,Georgia,serif;font-size:24px;color:#fff6dc}
+.gverse{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px 0}
+.gsura{font-family:Amiri,serif;font-size:22px;border:1.5px solid #c9a227;padding:6px 44px;clip-path:polygon(8% 0,92% 0,100% 50%,92% 100%,8% 100%,0 50%);background:rgba(201,162,39,.08)}
+.gbig{font-family:Amiri,serif;font-weight:700;font-size:clamp(70px,9vw,130px);line-height:1.5;color:#e2b864;text-shadow:0 10px 40px rgba(201,162,39,.35)}
+.gdiv{display:flex;align-items:center;gap:10px;width:60%;color:#c9a227}.gdiv i{flex:1;height:1px;background:rgba(201,162,39,.5)}
+.gaya{font-family:Amiri,serif;font-size:clamp(22px,2.4vw,32px);color:#e2b864;margin:16px 0 6px;line-height:1.8;direction:rtl}
+.gtr{font-family:Alegreya,Georgia,serif;font-style:italic;font-size:18px;color:#f3e7cf;margin:4px 0;max-width:460px}.gref{font-size:13px;color:#c8b48a;margin:2px 0}
+.gpow{font-size:11px;letter-spacing:.06em;color:#c8b48a;margin:0;text-align:center}
+/* right: sign-in card */
+.gside{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;position:relative}
+.glang{position:absolute;top:18px;inset-inline-end:18px}.glang button{background:#fff;border:1px solid #e6dccb;border-radius:12px;padding:8px 14px;font:inherit;font-size:15px;cursor:pointer;color:#2a1d17;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.gbox{width:min(440px,100%);background:#fffdf8;border-radius:22px;padding:28px 28px 20px;box-shadow:0 20px 60px rgba(60,30,10,.12);border:1px solid #efe4cf;outline:1px solid #f6eedd;outline-offset:6px}
+.gport{display:flex;align-items:center;gap:10px;color:#6b5e55;font-size:15px}.gport img{width:38px;height:38px;border-radius:50%;border:1px solid #eee}
+.gbox h1{font-family:Alegreya,Georgia,serif;font-size:34px;margin:14px 0 4px;color:#2a1d17}.gsub{color:#6b5e55;margin:0 0 14px;font-size:15px}
+.gtabs{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1.5px solid #e6dccb;margin-bottom:10px}
+.gtabs button{background:none;border:0;font:inherit;font-size:16px;font-weight:600;color:#6b5e55;padding:10px 4px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1.5px}
+.gtabs button.on{color:#8a1c2e;border-bottom-color:#8a1c2e}
+.ghint{font-size:13.5px;color:#7a6a5c;margin:0 0 10px;min-height:2.6em}
 .gmsg{background:#eef6ef;color:#1f5f3e;border-radius:10px;padding:8px 10px;font-size:14px}.gmsg.err{background:#fbe3e6;color:#8a1c2e}
-.gbtn{width:100%;min-height:48px;border-radius:12px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0}
-.gbtn.g{background:#fff;border:1.5px solid #ddd2c2;color:#222}.gbtn.p{background:#8a1c2e;border:0;color:#fff}
-.gor{display:flex;align-items:center;gap:10px;color:#9a8b7d;font-size:13px;margin:12px 0 8px}.gor:before,.gor:after{content:"";flex:1;height:1px;background:#e6dccb}
-#gForm input{width:100%;min-height:46px;border:1.5px solid #ddd2c2;border-radius:12px;padding:0 12px;font:inherit;font-size:16px;margin:4px 0;background:#fff;box-sizing:border-box}
-#gForm input.hide{display:none}
-.glinks{display:flex;justify-content:space-between;gap:8px;margin-top:6px}.glinks button,.glang button{background:none;border:0;color:#8a1c2e;font:inherit;font-size:14px;cursor:pointer;padding:6px 2px}
-.glang{display:flex;justify-content:center;gap:16px;margin-top:6px;border-top:1px solid #efe6d6;padding-top:8px}
-.gfoot{font-size:11px;color:#9a8b7d;letter-spacing:.04em;margin:10px 0 0}
+.gbtn{width:100%;min-height:50px;border-radius:12px;font:inherit;font-weight:700;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0}
+.gbtn.g{background:#fff;border:1.5px solid #ddd2c2;color:#222}.gbtn.p{background:#8a1c2e;border:0;color:#fff;margin-top:12px}
+.gor{display:flex;align-items:center;gap:10px;color:#9a8b7d;font-size:13px;margin:12px 0 6px}.gor:before,.gor:after{content:"";flex:1;height:1px;background:#e6dccb}
+.glab{display:block;font-weight:600;font-size:15px;margin-top:10px}.glrow{display:flex;justify-content:space-between;align-items:center}
+.glrow button,.glinks button{background:none;border:0;color:#8a1c2e;font:inherit;font-size:14px;cursor:pointer;padding:2px}
+#gForm input{width:100%;min-height:48px;border:1.5px solid #ddd2c2;border-radius:12px;padding:0 14px;font:inherit;font-size:16px;margin:6px 0 0;background:#fbf8f2;box-sizing:border-box;font-weight:400}
+#gForm input:focus{outline:2px solid #c9a227;background:#fff}#gForm input.hide{display:none}
+.gpw{position:relative;display:block}.gpw input{padding-inline-end:46px!important}.gpw button{position:absolute;inset-inline-end:8px;top:12px;background:none;border:0;font-size:18px;cursor:pointer;opacity:.6}
+.glinks{display:flex;justify-content:center;margin-top:8px}
+@media (max-width:860px){.gsplit{grid-template-columns:1fr}.gart{padding:12px}.gartin{padding:16px;border-radius:18px}.gverse{padding:8px 0 0}.gbig{font-size:64px;line-height:1.3}.gaya{font-size:20px;margin:6px 0 2px}.gtr{font-size:14px}.gsura,.gpow{display:none}
+ .gbrand b{font-size:19px}.gbl{width:48px;height:48px}.gbl img{width:38px;height:38px}.gside{padding:16px 12px 28px;justify-content:flex-start}.glang{position:static;align-self:flex-end;margin:0 4px 10px}.gbox{padding:22px 18px 16px}.gbox h1{font-size:28px}}
 
 </style>
 </head>
@@ -835,17 +859,27 @@ function showGate(msg,err){
  if(!gate){gate=document.createElement("div");gate.id="gate";document.body.appendChild(gate)}
  const crest=typeof IMG!=="undefined"?IMG.crest:"",calli=typeof IMG!=="undefined"?IMG.calli:"";
  gate.setAttribute("dir",ar()?"rtl":"ltr");
- gate.innerHTML=`<div class="gbox"><img class="gcrest" alt="" src="${crest}"><img class="gcalli" alt="Manahil Education Centre" src="${calli}">
- <h1>${L("Quran Halaqa System","نظام الحلقات القرآنية")}</h1><p class="gsub">${L("Sign in to open your halaqa portal.","سجّل الدخول لفتح بوابة حلقتك.")}</p>
+ const R=(()=>{try{return sessionStorage.getItem("mnh-role")||"teacher"}catch(e){return"teacher"}})();
+ const RL={admin:[L("Admin","الإدارة"),L("Centre administration and the halaqat supervisor.","إدارة المركز ومشرف الحلقات.")],teacher:[L("Teacher","المعلم"),L("Open your halaqa: daily sheet, tests and reports.","افتح حلقتك: السجل اليومي والاختبارات والتقارير.")],parent:[L("Parent","ولي الأمر"),L("Follow your child's memorisation, tests and certificates. Use the email the centre linked to your child.","تابع حفظ ابنك واختباراته وشهاداته. استخدم البريد الذي ربطه المركز بابنك.")]};
+ const g=`<button class="gbtn g" id="gGoogle"><svg viewBox="0 0 48 48" width="20" height="20"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>${L("Continue with Google","المتابعة بحساب Google")}</button>
+`;
+ gate.innerHTML=`<div class="gsplit"><aside class="gart"><div class="gartin"><div class="gbrand"><span class="gbl"><img alt="" src="${crest}"></span><b>${L("Manahil Education Centre","مركز المناهل التعليمي")}</b></div>
+ <div class="gverse"><div class="gsura">سُورَةُ القَمَر</div><div class="gbig">القُرْآن</div><div class="gdiv"><i></i><span>◇</span><i></i></div>
+ <p class="gaya">وَلَقَدْ يَسَّرْنَا الْقُرْآنَ لِلذِّكْرِ فَهَلْ مِن مُّدَّكِرٍ ﴿١٧﴾</p><p class="gtr" dir="ltr">And We have made the Qur'an easy to remember — so is there anyone who will take heed?</p><p class="gref">Al-Qamar 54:17</p></div>
+ <p class="gpow">MANAHIL EDUCATION CENTRE · Shariff Tower, Mweni Road, Nairobi</p></div></aside>
+ <main class="gside"><div class="glang"><button type="button" data-gl="${ar()?"en":"ar"}">文A ${ar()?"English":"العربية"}</button></div>
+ <div class="gbox"><div class="gport"><img alt="" src="${crest}"><span>${L("Manahil Quran Halaqa Portal","بوابة حلقات المناهل القرآنية")}</span></div>
+ <h1>${L("Sign in","تسجيل الدخول")}</h1><p class="gsub">${L("Choose who you are, then enter your details.","اختر صفتك ثم أدخل بياناتك.")}</p>
+ <div class="gtabs" role="tablist">${["admin","teacher","parent"].map(k=>`<button type="button" role="tab" data-grole="${k}" class="${k===R?"on":""}" aria-selected="${k===R}">${RL[k][0]}</button>`).join("")}</div>
+ <p class="ghint">${RL[R][1]}</p>
  ${msg?`<p class="gmsg${err?" err":""}">${esc(msg)}</p>`:""}
- <button class="gbtn g" id="gGoogle"><svg viewBox="0 0 48 48" width="20" height="20"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>${L("Continue with Google","المتابعة بحساب Google")}</button>
+ ${g}
  <div class="gor"><span>${L("or with email","أو بالبريد الإلكتروني")}</span></div>
- <form id="gForm"><input id="gEmail" type="email" autocomplete="email" required placeholder="${L("Email","البريد الإلكتروني")}"><input id="gPass" type="password" autocomplete="current-password" required minlength="6" placeholder="${L("Password","كلمة المرور")}">
+ <form id="gForm"><label class="glab">${L("Email","البريد الإلكتروني")}<input id="gEmail" type="email" autocomplete="email" required placeholder="example@mail.com"></label>
+ <label class="glab"><span class="glrow">${L("Password","كلمة المرور")}<button id="gForgot" type="button">${L("Forgot password?","نسيت كلمة المرور؟")}</button></span><span class="gpw"><input id="gPass" type="password" autocomplete="current-password" required minlength="6" placeholder="••••••••"><button type="button" id="gEye" aria-label="${L("Show password","إظهار كلمة المرور")}">👁</button></span></label>
  <input id="gName" autocomplete="name" placeholder="${L("Your full name (new accounts)","اسمك الكامل (للحساب الجديد)")}" class="hide">
  <button class="gbtn p" type="submit" id="gIn">${L("Sign in","تسجيل الدخول")}</button></form>
- <div class="glinks"><button id="gNew" type="button">${L("Create an account","إنشاء حساب")}</button><button id="gForgot" type="button">${L("Forgot password?","نسيت كلمة المرور؟")}</button></div>
- <div class="glang"><button type="button" data-gl="en">English</button><button type="button" data-gl="ar">العربية</button></div>
- <p class="gfoot">MANAHIL EDUCATION CENTRE · Shariff Tower, Mweni Road, Nairobi</p></div>`;
+ <div class="glinks"><button id="gNew" type="button">${L("Create an account","إنشاء حساب")}</button></div></div></main></div>`;
  gate.classList.remove("hide");
 }
 function hideGate(){if(gate)gate.classList.add("hide")}
@@ -857,6 +891,8 @@ async function start(){
  try{await fs.enablePersistence({synchronizeTabs:true})}catch(e){}
  let mode="in";
  document.addEventListener("click",async e=>{const b=e.target.closest("#gate button");if(!b)return;
+  if(b.dataset.grole){try{sessionStorage.setItem("mnh-role",b.dataset.grole)}catch(x){}const keep=document.getElementById("gEmail").value;showGate();document.getElementById("gEmail").value=keep;return}
+  if(b.id==="gEye"){const p=document.getElementById("gPass");p.type=p.type==="password"?"text":"password";return}
   if(b.dataset.gl){try{localStorage.setItem("mnh-lang",b.dataset.gl)}catch(x){}location.reload();return}
   if(b.id==="gGoogle"){try{const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});
     if(/iPhone|iPad|Android/i.test(navigator.userAgent))await auth.signInWithRedirect(p);else await auth.signInWithPopup(p)}catch(x){const m=friendly(x);if(m)showGate(m,true)}}
@@ -875,7 +911,9 @@ async function start(){
   let st=null;try{const d=await fs.collection("staff").doc(u.uid).get();st=d.exists?d.data():null}catch(e){console.error(e)}
   const role=owner?"admin":(st&&st.role)||"none",cls=role==="teacher"?((st&&st.classes)||[]).slice(0,30):null,sig=role+"|"+JSON.stringify(cls);
   fs.collection("staff").doc(u.uid).onSnapshot(d=>{const x=d.exists?d.data():null,r=owner?"admin":(x&&x.role)||"none",c=r==="teacher"?((x&&x.classes)||[]).slice(0,30):null;if(r+"|"+JSON.stringify(c)!==sig)location.reload()},()=>{});
-  if(role==="none"){try{const pd=await fs.collection("parents").doc(email).get();const sids=pd.exists?(pd.data().sids||[]):[];if(sids.length)window.SITE.parent={sids,verified:!!u.emailVerified}}catch(e){console.error(e)}}
+  if(role==="none"){let sids=[];try{const pd=await fs.collection("parents").doc(email).get();sids=pd.exists?(pd.data().sids||[]):[]}catch(e){console.error(e)}
+   let picked="";try{picked=sessionStorage.getItem("mnh-role")||""}catch(e){}
+   if(sids.length||picked==="parent")window.SITE.parent={sids,verified:!!u.emailVerified}}
   const OPEN=["staff","classes","meta","users"],SCOPED=["students","rec","exams","disc","certs","audio"];
   const EMPTY=col=>{const o={where:()=>o,onSnapshot:cb=>{setTimeout(()=>cb({docs:[]}),0);return()=>{}},get:async()=>({docs:[]}),doc:id=>fs.collection(col).doc(id)};return o};
   const wrap=(col,q)=>({where:(...w)=>wrap(col,q.where(...w)),onSnapshot:(cb,er)=>q.onSnapshot(cb,er),get:()=>q.get(),doc:id=>fs.collection(col).doc(id)});
