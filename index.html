@@ -873,6 +873,8 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 let gate;
 function showGate(msg,err){
  if(!gate){gate=document.createElement("div");gate.id="gate";document.body.appendChild(gate)}
+ const _em=(document.getElementById("gEmail")||{}).value||"",_nm=(document.getElementById("gName")||{}).value||"";
+ setTimeout(()=>{const e=document.getElementById("gEmail");if(e&&!e.value&&_em)e.value=_em;const n=document.getElementById("gName");if(n&&!n.value&&_nm)n.value=_nm},0);
  const crest=typeof IMG!=="undefined"?IMG.crest:"",calli=typeof IMG!=="undefined"?IMG.calli:"";
  gate.setAttribute("dir",ar()?"rtl":"ltr");
  const R=(()=>{try{return sessionStorage.getItem("mnh-role")||"teacher"}catch(e){return"teacher"}})();
