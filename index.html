@@ -933,7 +933,7 @@ async function enrolScreen(auth,u,required,msg){
   b.querySelector("#gVer").onclick=async()=>{try{await u.sendEmailVerification({url:location.origin});b.querySelector("#gVer").textContent=L("Sent — check your inbox","أُرسلت — تحقق من بريدك")}catch(x){alert(x.message)}};
   b.querySelector("#gVer2").onclick=()=>location.reload();b.querySelector("#gOut").onclick=async()=>{await auth.signOut();location.reload()};return}
  const G=TOTP();let secret;
- try{const session=await u.multiFactor.getSession();secret=await G.generateSecret(session)}catch(x){console.error(x);return x}
+ try{STEP="two-step-session";const session=await TO(u.multiFactor.getSession(),9000,"session");STEP="two-step-secret";secret=await TO(G.generateSecret(session),12000,"secret")}catch(x){console.error(x);return x}
  const url=secret.generateQrCodeUrl(u.email||"Manahil","Manahil Halaqa"),key=secret.secretKey;
  const b=box2(`<h1>${L("Turn on two-step verification","تفعيل التحقق بخطوتين")}</h1><p class="gsub">${required?L("For the safety of the students' records, every account must use Google Authenticator. This takes one minute, once.","حفاظًا على سجلات الطلاب، يجب على كل حساب استخدام Google Authenticator. يستغرق ذلك دقيقة واحدة مرة واحدة."):L("Protect your account with Google Authenticator.","احمِ حسابك باستخدام Google Authenticator.")}</p>
  ${msg?`<p class="gmsg err">${esc(msg)}</p>`:""}
@@ -956,8 +956,9 @@ function pendingScreen(auth,u,req){const rej=req&&req.status==="rejected",W={adm
  ${rej?"":`<button class="gbtn p" id="gAgain">${L("Check again","تحقّق مرة أخرى")}</button>`}<div class="glinks"><button type="button" id="gOut">${L("Sign out","تسجيل الخروج")}</button></div>`);
  const v=b.querySelector("#gVer");if(v)v.onclick=async()=>{try{await u.sendEmailVerification({url:location.origin});v.textContent=L("Sent — check your inbox","أُرسلت — تحقق من بريدك")}catch(x){alert(x.message)}};
  const ag=b.querySelector("#gAgain");if(ag)ag.onclick=()=>location.reload();b.querySelector("#gOut").onclick=async()=>{await auth.signOut();location.reload()}}
+let STEP="start";const TO=(p,ms=9000,what="")=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error("timeout: "+what)),ms))]);
 function slowNote(){const b=document.getElementById("boot");if(!b||document.querySelector("#gate:not(.hide)"))return;const i=b.querySelector(".bootin")||b;if(i.querySelector(".bslow"))return;
- i.insertAdjacentHTML("beforeend",`<div class="bslow"><p>${L("This is taking longer than usual. Check the internet connection.","يستغرق هذا وقتًا أطول من المعتاد. تحقق من الاتصال بالإنترنت.")}</p><button type="button" id="bRe">${L("Reload","إعادة التحميل")}</button> <button type="button" id="bOut">${L("Sign out","تسجيل الخروج")}</button></div>`);
+ i.insertAdjacentHTML("beforeend",`<div class="bslow"><p>${L("This is taking longer than usual. Check the internet connection.","يستغرق هذا وقتًا أطول من المعتاد. تحقق من الاتصال بالإنترنت.")}</p><p style="font-size:11px;opacity:.7">step: ${esc(STEP)}</p><button type="button" id="bRe">${L("Reload","إعادة التحميل")}</button> <button type="button" id="bOut">${L("Sign out","تسجيل الخروج")}</button></div>`);
  i.querySelector("#bRe").onclick=()=>location.reload();i.querySelector("#bOut").onclick=async()=>{try{if(AM&&AUTH)await AM.signOut(AUTH)}catch(e){}try{indexedDB.deleteDatabase("firebaseLocalStorageDb")}catch(e){}location.reload()}}
 async function start(){setTimeout(slowNote,12000);
  if(!CFG.firebase||!CFG.firebase.apiKey||/PASTE/.test(CFG.firebase.apiKey)){document.body.insertAdjacentHTML("beforeend",`<div id="gate"><div class="gbox"><h1>Setup needed</h1><p class="gsub">Open <b>config.js</b> and paste your Firebase settings (see README).</p></div></div>`);return}
@@ -986,23 +987,24 @@ async function start(){setTimeout(slowNote,12000);
   try{if(mode==="new"){const c=await auth.createUserWithEmailAndPassword(em,pw);if(nm)await c.user.updateProfile({displayName:nm});try{await c.user.sendEmailVerification({url:location.origin})}catch(x){}}else await auth.signInWithEmailAndPassword(em,pw)}catch(x){if(mfaCatch(x))return;showGate(friendly(x),true)}});
  window.SITE={signOut:async()=>{await auth.signOut();location.reload()},verify:async()=>{if(auth.currentUser)await auth.currentUser.sendEmailVerification({url:location.origin})}};
  let booted=false;
- auth.onAuthStateChanged(async u=>{
+ auth.onAuthStateChanged(async u=>{try{await onUser(u)}catch(x){console.error(x);STEP="error: "+(x.message||x);showGate(L("Something went wrong: ","حدث خطأ: ")+(x.message||String(x)),true)}});
+ const onUser=async u=>{
   if(!u){if(booted){location.reload();return}let m="";try{if(sessionStorage.getItem("mnh-mfa-done")){m=L("Two-step verification is on. Sign in again — you will be asked for the code from Google Authenticator.","تم تفعيل التحقق بخطوتين. سجّل الدخول مرة أخرى وسيُطلب منك رمز Google Authenticator.");sessionStorage.removeItem("mnh-mfa-done")}else if(sessionStorage.getItem("mnh-mfa-relog")){m=L("For safety, sign in once more, then turn on two-step verification.","للأمان، سجّل الدخول مرة أخرى ثم فعّل التحقق بخطوتين.");sessionStorage.removeItem("mnh-mfa-relog")}}catch(e){}showGate(m);return}
   if(booted)return;
-  let tok=null;try{tok=await u.getIdTokenResult()}catch(e){}
+  STEP="token";let tok=null;try{tok=await TO(u.getIdTokenResult(),9000,"token")}catch(e){console.error(e)}
   const prov=tok&&tok.claims&&tok.claims.firebase&&tok.claims.firebase.sign_in_provider;
   if(prov&&prov!=="password"){await auth.signOut();showGate(L("Please sign in with your email and password. Google sign-in is not used for this system.","سجّل الدخول ببريدك الإلكتروني وكلمة المرور. لا يُستخدم الدخول عبر Google في هذا النظام."),true);return}
   const email=(u.email||"").toLowerCase(),owner=OWN.includes(email)&&!!u.emailVerified,name=u.displayName||email.split("@")[0];
   fs.collection("users").doc(u.uid).set({name,email,photo:u.photoURL||"",seen:new Date().toISOString()},{merge:true}).catch(e=>console.error(e));
-  let st=null;try{const d=await fs.collection("staff").doc(u.uid).get();st=d.exists?d.data():null}catch(e){console.error(e)}
-  let sids=[];if(!owner&&!st){try{const pd=await fs.collection("parents").doc(email).get();sids=pd.exists?(pd.data().sids||[]):[]}catch(e){console.error(e)}}
+  STEP="staff";let st=null;try{const d=await TO(fs.collection("staff").doc(u.uid).get(),9000,"staff");st=d.exists?d.data():null}catch(e){console.error(e)}
+  let sids=[];if(!owner&&!st){try{STEP="parents";const pd=await TO(fs.collection("parents").doc(email).get(),9000,"parents");sids=pd.exists?(pd.data().sids||[]):[]}catch(e){console.error(e)}}
   if(!owner&&!st&&!sids.length){let want="teacher";try{want=sessionStorage.getItem("mnh-role")||"teacher"}catch(e){}
-   let req=null;try{const r=await fs.collection("requests").doc(u.uid).get();req=r.exists?r.data():null}catch(e){console.error(e)}
-   if(!req){req={uid:u.uid,name,email,want,verified:!!u.emailVerified,at:new Date().toISOString(),status:"pending"};try{await fs.collection("requests").doc(u.uid).set(req)}catch(e){console.error(e)}}
+   STEP="request";let req=null;try{const r=await TO(fs.collection("requests").doc(u.uid).get(),9000,"request");req=r.exists?r.data():null}catch(e){console.error(e)}
+   if(!req){req={uid:u.uid,name,email,want,verified:!!u.emailVerified,at:new Date().toISOString(),status:"pending"};try{await TO(fs.collection("requests").doc(u.uid).set(req),9000,"request-save")}catch(e){console.error(e)}}
    else if(req.status==="pending"&&req.verified!==!!u.emailVerified){try{await fs.collection("requests").doc(u.uid).set({...req,verified:!!u.emailVerified})}catch(e){}}
    pendingScreen(auth,u,req);return}
   const role0=owner?"admin":(st&&st.role)||"none",factors=(u.multiFactor&&u.multiFactor.enrolledFactors)||[];
-  let second=null;try{const t=await u.getIdTokenResult();second=t.claims&&t.claims.firebase&&t.claims.firebase.sign_in_second_factor}catch(e){}
+  STEP="second-factor";let second=null;try{const t=tok||await u.getIdTokenResult();second=t.claims&&t.claims.firebase&&t.claims.firebase.sign_in_second_factor}catch(e){}
   if(!TOTP()){await auth.signOut();showGate(L("Two-step verification could not start. Check the internet connection and reload.","تعذّر بدء التحقق بخطوتين. تحقق من الاتصال ثم أعد التحميل."),true);return}
   {
    if(!factors.length){const err=await enrolScreen(auth,u,true);if(!err)return;showGate(L("Two-step verification could not be set up: ","تعذّر إعداد التحقق بخطوتين: ")+(err.message||String(err)),true);return}
@@ -1024,7 +1026,7 @@ async function start(){setTimeout(slowNote,12000);
    search:async q=>{if(role!=="admin")return[];q=String(q||"").toLowerCase();try{const sn=await fs.collection("users").get();return sn.docs.map(prof).filter(p=>!q||p.name.toLowerCase().includes(q)||p.email.toLowerCase().includes(q)).slice(0,12)}catch(e){return[]}}};
   const downloads={save:async({filename,data})=>{const blob=data instanceof Blob?data:new Blob([data]);const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000)}};
   done({db,user,downloads});
- });
+ };
  auth.getRedirectResult().catch(x=>{if(mfaCatch(x))return;const m=friendly(x);if(m)showGate(m,true)});
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
