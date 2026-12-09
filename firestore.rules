@@ -5,7 +5,12 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function signed()   { return request.auth != null; }
     function owner()    { return signed() && request.auth.token.email != null
+                                 && request.auth.token.email_verified == true
                                  && request.auth.token.email.lower() in ['abdulazizinshaar2017@gmail.com']; }
+    // Parents: a verified email linked (by the centre) to one or more students sees only those students.
+    function pdoc()     { return /databases/$(database)/documents/parents/$(request.auth.token.email.lower()); }
+    function parentOf(sid) { return signed() && request.auth.token.email != null && request.auth.token.email_verified == true
+                                 && exists(pdoc()) && sid in get(pdoc()).data.get('sids', []); }
     function hasStaff() { return signed() && exists(/databases/$(database)/documents/staff/$(request.auth.uid)); }
     function st()       { return get(/databases/$(database)/documents/staff/$(request.auth.uid)).data; }
     function admin()    { return owner() || (hasStaff() && st().role == 'admin'); }
@@ -23,37 +28,44 @@ service cloud.firestore {
     match /staff/{uid}   { allow read: if signed(); allow write: if admin(); }
     match /classes/{id}  { allow read: if signed(); allow write: if admin(); }
     match /meta/{id}     { allow read: if signed(); allow write: if admin(); }
+    // Parent links: the parent reads their own; the administration manages them.
+    match /parents/{em}  { allow read: if admin() || (signed() && request.auth.token.email != null && request.auth.token.email.lower() == em); allow write: if admin(); }
 
     // Students: a teacher reads and writes only the students of their own halaqa(s).
     match /students/{id} {
-      allow read:   if stuOk(resource.data);
+      allow read:   if stuOk(resource.data) || parentOf(id);
       allow create: if stuOk(request.resource.data);
       allow update: if stuOk(resource.data) && stuOk(request.resource.data);
       allow delete: if admin();
     }
     // Daily records, tests, discipline, certificates and test recordings carry the halaqa in "cls".
     match /rec/{id} {
-      allow read, delete: if canCls(resource.data.get('cls', ''));
+      allow read:         if canCls(resource.data.get('cls', '')) || parentOf(resource.data.get('sid', ''));
+      allow delete:       if canCls(resource.data.get('cls', ''));
       allow create:       if canCls(request.resource.data.get('cls', ''));
       allow update:       if canCls(resource.data.get('cls', '')) && canCls(request.resource.data.get('cls', ''));
     }
     match /exams/{id} {
-      allow read, delete: if canCls(resource.data.get('cls', ''));
+      allow read:         if canCls(resource.data.get('cls', '')) || parentOf(resource.data.get('sid', ''));
+      allow delete:       if canCls(resource.data.get('cls', ''));
       allow create:       if canCls(request.resource.data.get('cls', ''));
       allow update:       if canCls(resource.data.get('cls', '')) && canCls(request.resource.data.get('cls', ''));
     }
     match /certs/{id} {
-      allow read, delete: if canCls(resource.data.get('cls', ''));
+      allow read:         if canCls(resource.data.get('cls', '')) || parentOf(resource.data.get('sid', ''));
+      allow delete:       if canCls(resource.data.get('cls', ''));
       allow create:       if canCls(request.resource.data.get('cls', ''));
       allow update:       if canCls(resource.data.get('cls', '')) && canCls(request.resource.data.get('cls', ''));
     }
     match /audio/{id} {
-      allow read, delete: if canCls(resource.data.get('cls', ''));
+      allow read:         if canCls(resource.data.get('cls', '')) || parentOf(resource.data.get('sid', ''));
+      allow delete:       if canCls(resource.data.get('cls', ''));
       allow create:       if canCls(request.resource.data.get('cls', ''));
       allow update:       if canCls(resource.data.get('cls', '')) && canCls(request.resource.data.get('cls', ''));
     }
     match /disc/{id} {
-      allow read, delete: if canCls(resource.data.get('cls', ''));
+      allow read:         if canCls(resource.data.get('cls', '')) || parentOf(resource.data.get('sid', ''));
+      allow delete:       if canCls(resource.data.get('cls', ''));
       allow create:       if canCls(request.resource.data.get('cls', ''));
       allow update:       if canCls(resource.data.get('cls', '')) && canCls(request.resource.data.get('cls', ''));
     }

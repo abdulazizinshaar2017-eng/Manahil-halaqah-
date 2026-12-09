@@ -614,6 +614,25 @@ tr.top1 td{background:#fff6e0}
 .bsess{border-top:1px solid #eee;margin-top:12px;padding-top:10px}.bsh{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}.bsh .btn{margin-inline-start:auto}
 .batc .chk{display:inline-flex;gap:6px;align-items:center;padding-bottom:8px}
 @media (max-width:760px){.batc>.row:first-child{flex-wrap:wrap}.batc>.row:first-child>div{flex:1 1 100%!important}.bsess .grid tr{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;border-bottom:1px solid #eee;padding:6px 0}.bsess .grid td{border:0!important;padding:2px 4px!important;text-align:start!important}.bsess .grid td:last-child{flex:1 1 100%}.bsess .grid thead{display:none}}
+/* ===== parent portal ===== */
+body.pmode{overflow:hidden}
+#pportal{position:fixed;inset:0;z-index:300;overflow:auto;background:#f6f1e7;padding:0 0 30px;-webkit-overflow-scrolling:touch}
+#pportal .phd{display:flex;align-items:center;gap:12px;padding:10px max(16px,calc(50% - 470px));background:linear-gradient(135deg,#6e1423,#3a0b14);color:#f3dfae;position:sticky;top:0;z-index:2;flex-wrap:wrap}
+#pportal .pcr{height:46px}#pportal .pt{flex:1;display:flex;flex-direction:column;min-width:150px}#pportal .pcl{height:28px;align-self:flex-start;filter:brightness(0) invert(1) sepia(.5) saturate(3) hue-rotate(5deg);opacity:.95}#pportal .pt b{font-size:15px;letter-spacing:.5px}
+#pportal .pme{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12px}#pportal .pme .btn{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.3)}
+#pportal .pcard,#pportal .pkids,#pportal .pfoot{max-width:940px;margin:14px auto 0;box-sizing:border-box}
+#pportal .pcard{padding:16px;margin-left:max(12px,calc(50% - 470px));margin-right:max(12px,calc(50% - 470px))}
+#pportal .pkids{display:flex;gap:8px;flex-wrap:wrap;padding:0 12px}
+#pportal .pstu{display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:space-between;border-top:4px solid #b8892d}#pportal .pstu h1{margin:0;font-size:24px;color:#1f3a5f}
+#pportal .ppos{background:#fff8e6;border:1px solid #e3d5b6;border-radius:10px;padding:8px 14px;display:flex;flex-direction:column}#pportal .ppos span{font-size:12px;color:#8a6416}
+#pportal .kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}#pportal .kpi small{display:block;font-size:11px;color:#777}
+#pportal h2{font-size:17px;margin:0 0 10px}
+.pst{display:inline-flex;width:20px;height:20px;border-radius:50%;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;vertical-align:middle}
+.pst.ok{background:#1f7a4d}.pst.nc{background:#a11d2f}.pst.rp{background:#d9822b}.pst.nr{background:#1f3a5f}
+.pat{display:inline-block;border-radius:10px;padding:1px 8px;font-size:12px;background:#e8f4ec;color:#1f7a4d}.pat.A{background:#fbe9ec;color:#a11d2f}.pat.L{background:#fff3e0;color:#b26a00}.pat.E{background:#eef2f8;color:#1f3a5f}
+#pportal .pday td{white-space:nowrap}
+#pportal .pfoot{text-align:center;font-size:11px;color:#8a6416;letter-spacing:.5px;padding:0 12px}
+@media (max-width:600px){#pportal .pme span{display:none}#pportal .pstu h1{font-size:20px}#pportal .pcard{padding:12px}}
 
 #gate{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:20px;overflow:auto;background:radial-gradient(1200px 600px at 20% -10%,#7a1a2a 0%,transparent 60%),linear-gradient(160deg,#4a0d18,#2a0710);font-family:Figtree,Amiri,system-ui,sans-serif}
 #gate.hide{display:none}
@@ -786,6 +805,13 @@ const I18N = {
   batPick:["Pick students at random","اختيار الطلاب عشوائيًا"], batRepick:["Pick again","إعادة الاختيار"], batPool:["{n} students can take this test.","يمكن لـ {n} طالبًا أداء هذا الاختبار."], batIsDue:["due","مستحق"], batSwap:["Swap for another student","استبدال بطالب آخر"],
   batIssue:["Issue exam to {n} students","إصدار الاختبار لـ {n} طلاب"], batWork:["Preparing the questions…","جارٍ إعداد الأسئلة…"], batDone:["Exam issued to {n} students","تم إصدار الاختبار لـ {n} طلاب"], batNone:["No students can take this test.","لا يوجد طلاب يمكنهم أداء هذا الاختبار."], batNoMore:["No other students left to pick.","لم يبقَ طلاب آخرون للاختيار."],
   batProg:["{d} of {t} tested","اختُبر {d} من {t}"], batSent:["{d} of {t} report cards sent","أُرسلت {d} من {t} بطاقات"], batWait:["Waiting","بانتظار الاختبار"], batSendOne:["Send report card","إرسال البطاقة"], batResend:["Send again","إعادة الإرسال"], batView:["View","عرض"], batAllPdf:["All report cards (PDF)","كل البطاقات (PDF)"], batNext:["Next student","الطالب التالي"],
+  parTitle:["Parent portal","بوابة ولي الأمر"], parNone:["No student is linked to this account yet. Please ask the centre to link your email to your child.","لم يُربط أي طالب بهذا الحساب بعد. اطلب من المركز ربط بريدك بابنك."],
+  parPos:["Now memorising","يحفظ الآن"], parMonth:["This month","هذا الشهر"], parDays:["days present","أيام حضور"], parAyat:["New ayat","آيات جديدة"], parDaily:["Daily record","السجل اليومي"], parTests:["Tests and report cards","الاختبارات وبطاقات النتائج"], parCard:["Report card","بطاقة النتيجة"], parTapPdf:["tap for PDF","اضغط لتنزيل PDF"], parRepeat:["Repeat","إعادة"],
+  pAttP:["Present","حاضر"], pAttA:["Absent","غائب"], pAttL:["Late","متأخر"], pAttE:["Excused","معذور"],
+  parVerT:["Confirm your email","تأكيد البريد الإلكتروني"], parVerP:["For your child's privacy, confirm that {e} is your email. Tap the button, open the link we send, then come back and tap “I've confirmed”.","حفاظًا على خصوصية ابنك، أكّد أن {e} بريدك. اضغط الزر وافتح الرابط المرسل ثم ارجع واضغط «أكّدت»."], parVerSend:["Send confirmation email","إرسال رسالة التأكيد"], parVerDone:["I've confirmed","أكّدت"], parVerSent:["Email sent — check your inbox (and spam).","أُرسلت الرسالة — تحقق من بريدك (والرسائل غير المرغوبة)."],
+  parLinks:["Parent accounts","حسابات أولياء الأمور"], parLinksSub:["Link a parent's email to their child. The parent then signs in at halaqa.manahil.co.ke with that email and sees only their own child: attendance, lessons, tests, report cards and certificates.","اربط بريد ولي الأمر بابنه، فيدخل إلى halaqa.manahil.co.ke بهذا البريد ويرى ابنه فقط: الحضور والدروس والاختبارات والبطاقات والشهادات."],
+  parEmail:["Parent's email (Gmail is easiest)","بريد ولي الأمر (Gmail أسهل)"], parAdd:["Link parent","ربط ولي الأمر"], parAdded:["Parent linked","تم ربط ولي الأمر"], parBadEmail:["Type a valid email address.","اكتب بريدًا صحيحًا."], parPickStu:["Choose the student.","اختر الطالب."],
+  parHow:["Tell the parent: open halaqa.manahil.co.ke, tap “Continue with Google” with this email (or create an account with it). One parent can be linked to several children.","أخبر ولي الأمر: افتح halaqa.manahil.co.ke واضغط «المتابعة باستخدام Google» بهذا البريد (أو أنشئ حسابًا به). يمكن ربط ولي الأمر بأكثر من ابن."],
   pickSurah:["Choose surah","اختر السورة"], ayahPh:["Ayah","آية"],
   pdfFail:["PDF could not be saved here.","تعذّر حفظ ملف PDF هنا."], pdfWork:["Preparing PDF…","جارٍ إعداد ملف PDF…"]
 };
@@ -838,21 +864,22 @@ async function start(){
   if(b.id==="gForgot"){const em=document.getElementById("gEmail").value.trim();if(!em){showGate(L("Type your email first, then press “Forgot password?”.","اكتب بريدك أولًا ثم اضغط «نسيت كلمة المرور؟»."),true);return}
     try{await auth.sendPasswordResetEmail(em);showGate(L("A reset link was sent to ","أُرسل رابط إعادة التعيين إلى ")+em)}catch(x){showGate(friendly(x),true)}}});
  document.addEventListener("submit",async e=>{if(e.target.id!=="gForm")return;e.preventDefault();const em=document.getElementById("gEmail").value.trim(),pw=document.getElementById("gPass").value,nm=document.getElementById("gName").value.trim();
-  try{if(mode==="new"){const c=await auth.createUserWithEmailAndPassword(em,pw);if(nm)await c.user.updateProfile({displayName:nm})}else await auth.signInWithEmailAndPassword(em,pw)}catch(x){showGate(friendly(x),true)}});
- window.SITE={signOut:async()=>{await auth.signOut();location.reload()}};
+  try{if(mode==="new"){const c=await auth.createUserWithEmailAndPassword(em,pw);if(nm)await c.user.updateProfile({displayName:nm});try{await c.user.sendEmailVerification({url:location.origin})}catch(x){}}else await auth.signInWithEmailAndPassword(em,pw)}catch(x){showGate(friendly(x),true)}});
+ window.SITE={signOut:async()=>{await auth.signOut();location.reload()},verify:async()=>{if(auth.currentUser)await auth.currentUser.sendEmailVerification({url:location.origin})}};
  let booted=false;
  auth.onAuthStateChanged(async u=>{
   if(!u){if(booted){location.reload();return}showGate();return}
   if(booted)return;booted=true;hideGate();
-  const email=(u.email||"").toLowerCase(),owner=OWN.includes(email),name=u.displayName||email.split("@")[0];
+  const email=(u.email||"").toLowerCase(),owner=OWN.includes(email)&&!!u.emailVerified,name=u.displayName||email.split("@")[0];
   try{await fs.collection("users").doc(u.uid).set({name,email,photo:u.photoURL||"",seen:new Date().toISOString()},{merge:true})}catch(e){console.error(e)}
   let st=null;try{const d=await fs.collection("staff").doc(u.uid).get();st=d.exists?d.data():null}catch(e){console.error(e)}
   const role=owner?"admin":(st&&st.role)||"none",cls=role==="teacher"?((st&&st.classes)||[]).slice(0,30):null,sig=role+"|"+JSON.stringify(cls);
   fs.collection("staff").doc(u.uid).onSnapshot(d=>{const x=d.exists?d.data():null,r=owner?"admin":(x&&x.role)||"none",c=r==="teacher"?((x&&x.classes)||[]).slice(0,30):null;if(r+"|"+JSON.stringify(c)!==sig)location.reload()},()=>{});
+  if(role==="none"){try{const pd=await fs.collection("parents").doc(email).get();const sids=pd.exists?(pd.data().sids||[]):[];if(sids.length)window.SITE.parent={sids,verified:!!u.emailVerified}}catch(e){console.error(e)}}
   const OPEN=["staff","classes","meta","users"],SCOPED=["students","rec","exams","disc","certs","audio"];
   const EMPTY=col=>{const o={where:()=>o,onSnapshot:cb=>{setTimeout(()=>cb({docs:[]}),0);return()=>{}},get:async()=>({docs:[]}),doc:id=>fs.collection(col).doc(id)};return o};
   const wrap=(col,q)=>({where:(...w)=>wrap(col,q.where(...w)),onSnapshot:(cb,er)=>q.onSnapshot(cb,er),get:()=>q.get(),doc:id=>fs.collection(col).doc(id)});
-  const db={collection:col=>{if(role==="none"&&!OPEN.includes(col))return EMPTY(col);let q=fs.collection(col);
+  const db={collection:col=>{if(role==="none"&&!window.SITE.parent&&!OPEN.includes(col))return EMPTY(col);let q=fs.collection(col);
     if(role==="teacher"&&SCOPED.includes(col)){if(!cls.length)return EMPTY(col);q=q.where("cls","in",cls)}return wrap(col,q)}};
   const prof=d=>({id:d.id,name:(d.data()||{}).name||"",email:(d.data()||{}).email||"",avatarUrl:(d.data()||{}).photo||""});
   const user={me:async()=>({id:u.uid,name,email:u.email,avatarUrl:u.photoURL||""}),isOwner:async()=>owner,canEdit:async()=>role==="admin",can:async()=>true,id:async()=>u.uid,
@@ -1664,6 +1691,7 @@ async function rStaff(){const v=$("#v-staff");if(!v)return;
  <div class="dcols"><section class="card" style="padding:14px"><h2 style="margin:0 0 8px;font-size:17px">${esc(T("staffList"))}</h2>
   ${STAFF.length?`<div class="slist">${STAFF.map(x=>`<div class="srow"><img alt="" src="${esc(ps[x.id]?.avatarUrl||IMG.crest)}"><div style="flex:1;min-width:0"><b data-nm="${esc(x.id)}"></b><small data-em="${esc(x.id)}"></small><div class="chips"><span class="cbadge ${x.role==="teacher"?"c1":"c0"}">${esc(roleLabel(x.role))}</span>${x.role==="teacher"?(x.classes||[]).map(id=>`<span class="cchip">${esc(cn(id))}</span>`).join("")||`<span class="note">${esc(T("staffNoCls"))}</span>`:`<span class="note">${esc(T("allCls"))}</span>`}</div></div><button class="btn sm" data-stedit="${esc(x.id)}">${esc(T("edit"))}</button><button class="x" data-stdel="${esc(x.id)}" aria-label="${esc(T("delEntry"))}">×</button></div>`).join("")}</div>`:`<p class="note">${esc(T("staffEmpty"))}</p>`}</section>
  <section class="card" style="padding:14px"><h2 style="margin:0 0 8px;font-size:17px">${esc(T("staffByCls"))}</h2>${ids.map(id=>`<div class="bycls"><b>${esc(cn(id))}</b><div>${byCls[id].length?byCls[id].map(x=>`<span class="cchip" data-nm="${esc(x.id)}"></span>`).join(""):`<span class="note">${esc(T("staffNoT"))}</span>`}</div></div>`).join("")}</section></div>`;
+ if(window.SITE)v.insertAdjacentHTML("beforeend",parentSection());
  v.querySelectorAll("[data-nm]").forEach(e=>e.textContent=nm(e.dataset.nm));v.querySelectorAll("[data-em]").forEach(e=>e.textContent=ps[e.dataset.em]?.email||"");
  if(STF.pick){v.querySelector(".pn").textContent=nm(STF.pick);v.querySelector(".pe").textContent=ps[STF.pick]?.email||""}}
 async function staffSearch(q){STF.q=q;const box=$("#stHits");if(!box)return;const hits=await USER.search(q);if($("#stQ")?.value!==q&&q!=="")return;
@@ -2076,6 +2104,71 @@ document.addEventListener("click",async e=>{const b=e.target.closest("button");i
 document.addEventListener("change",e=>{const id=e.target.id;if(id==="batN"){BAT.n=Math.max(1,Math.min(20,+e.target.value||4));if(BAT.picked){batPick();rTest()}}
  if(id==="batT"){BAT.type=e.target.value;BAT.picked=null;rTest()}if(id==="batD"){BAT.due=e.target.checked;if(BAT.picked){batPick();rTest()}}if(id==="batR")BAT.rec=e.target.checked});
 
+/* ================= parent portal (website only) ================= */
+const PAR={kids:[],data:{},sel:null,month:todayStr().slice(0,7)};
+const dget=async(col,id)=>{try{const d=await DB.collection(col).doc(id).get();return d.exists?{id:d.id,...d.data()}:null}catch(e){console.error(e);return null}};
+const dq=async(col,sid)=>{try{const sn=await DB.collection(col).where("sid","==",sid).get();return sn.docs.map(d=>({id:d.id,...d.data()}))}catch(e){console.error(col,e);return[]}};
+async function parentBoot(){const P=window.SITE.parent;document.body.classList.add("pmode");
+ const box=document.createElement("div");box.id="pportal";document.body.appendChild(box);box.innerHTML=`<div class="loading">${esc(T("loadingQ"))}</div>`;
+ if(!P.verified){pVerify(box);return}
+ try{const sn=await DB.collection("classes").get();CLASSES=Object.fromEntries(sn.docs.map(d=>[d.id,d.data()]))}catch(e){}
+ PAR.kids=(await Promise.all((P.sids||[]).map(id=>dget("students",id)))).filter(Boolean);
+ RAWSTU=ALLSTU=STU=PAR.kids;
+ for(const s of PAR.kids){const[rec,ex,ce,di]=await Promise.all([dq("rec",s.id),dq("exams",s.id),dq("certs",s.id),dq("disc",s.id)]);PAR.data[s.id]={rec,ex:ex.filter(e=>e.done),ce,di}}
+ EXAMS=EXRAW=PAR.kids.flatMap(s=>PAR.data[s.id].ex);CERTS=CERTRAW=PAR.kids.flatMap(s=>PAR.data[s.id].ce);DISC=DISCRAW=PAR.kids.flatMap(s=>PAR.data[s.id].di);
+ PAR.sel=PAR.kids[0]?.id||null;rParent()}
+function pHead(){return`<header class="phd"><img class="pcr" alt="" src="${IMG.crest}"><div class="pt"><img class="pcl" alt="مركز المناهل التعليمي" src="${IMG.calli}"><b>${esc(T("parTitle"))}</b></div>
+ <div class="pme"><span>${esc(ME.email||"")}</span><button class="btn sm" data-plang="${LANG==="ar"?"en":"ar"}">${LANG==="ar"?"English":"العربية"}</button><button class="btn sm" data-pout="1">${esc(T("signOut"))}</button></div></header>`}
+function pVerify(box){box.innerHTML=pHead()+`<section class="card pcard" style="text-align:center"><h2>✉️ ${esc(T("parVerT"))}</h2><p>${esc(T("parVerP",{e:ME.email||""}))}</p><button class="btn gold" data-pver="1">${esc(T("parVerSend"))}</button> <button class="btn" data-pre="1">${esc(T("parVerDone"))}</button></section>`}
+const stIc=st=>st?`<span class="pst ${st}">${({ok:"✓",nc:"✕",rp:"↻",nr:"◷"})[st]||""}</span>`:"";
+function rParent(){const box=$("#pportal");if(!box)return;const L=LANG,ar=L==="ar";box.setAttribute("dir",ar?"rtl":"ltr");
+ if(!PAR.kids.length){box.innerHTML=pHead()+`<section class="card pcard"><p>${esc(T("parNone"))}</p></section>`;return}
+ const s=PAR.kids.find(k=>k.id===PAR.sel)||PAR.kids[0];CUR=homeCls(s);const D=PAR.data[s.id],co=clsOf(homeCls(s))||{},[a,b]=periodRange("month",PAR.month+"-01");
+ const mrec=D.rec.filter(r=>r.date>=a&&r.date<=b),g=aggregate(mrec),dd=discAgg(D.di.filter(x=>x.date>=a&&x.date<=b));
+ const months=[...new Set([todayStr().slice(0,7),...D.rec.map(r=>r.date.slice(0,7))])].sort().reverse().slice(0,12);
+ const last=[...D.rec].sort((x,y)=>y.date>x.date?1:-1).slice(0,21);
+ const sec=x=>x&&x.from?`${stIc(x.st)} <span class="tiny">${esc(ayLabel(x.from,L))}${x.to&&x.to!==x.from?" → "+esc(ayLabel(x.to,L)):""}</span>`:"—";
+ const att=r=>{const v=Object.values(r.att||{}).filter(Boolean);return v.length?v.map(x=>`<span class="pat ${x}">${esc(T("pAtt"+x))}</span>`).join(" "):"—"};
+ box.innerHTML=pHead()+(PAR.kids.length>1?`<div class="pkids">${PAR.kids.map(k=>`<button class="btn ${k.id===s.id?"pri":""}" data-pkid="${esc(k.id)}">${esc(k.name)}</button>`).join("")}</div>`:"")+`
+ <section class="card pcard pstu"><div><h1>${esc(s.name)}</h1><div class="note">${esc(s.adm||"")} · ${esc(ar?co.ar||co.name:co.name||"")}${co.teacher?` · ${esc(T("teacher"))}: ${esc(ar?(co.teacherAr||arName(co.teacher)):co.teacher)}`:""}</div></div>
+ <div class="ppos"><span>${esc(T("parPos"))}</span><b>${esc(posLabel(s,L))}</b></div></section>
+ <section class="card pcard"><div class="row" style="align-items:center"><h2 style="flex:1;margin:0">${esc(T("parMonth"))}</h2><select id="pMon">${months.map(m=>`<option value="${m}"${m===PAR.month?" selected":""}>${esc(fmtDate(m+"-01",L,{month:"long",year:"numeric"}))}</option>`).join("")}</select></div>
+ <div class="kpis" style="margin-top:10px"><div class="kpi"><span>${esc(T("attendance"))}</span><b>${pct(g.sessP,g.sess)}</b><small>${g.days} ${esc(T("parDays"))}</small></div>
+ <div class="kpi"><span>${esc(SECN.les[ar?0:1])}</span><b>${g.les}/${g.lesT}</b><small>${pct(g.les,g.lesT)}</small></div><div class="kpi"><span>${esc(SECN.con[ar?0:1])}</span><b>${g.con}/${g.conT}</b><small>${pct(g.con,g.conT)}</small></div><div class="kpi"><span>${esc(SECN.rev[ar?0:1])}</span><b>${g.rev}/${g.revT}</b><small>${pct(g.rev,g.revT)}</small></div>
+ <div class="kpi"><span>${esc(T("perfNote"))}</span><b>${g.perf==null?"—":g.perf+"%"}</b></div><div class="kpi"><span>${esc(T("parAyat"))}</span><b>${g.ayat}</b></div><div class="kpi"><span>${esc(T("tDisc"))}</span><b>+${dd.m} / −${dd.d}</b></div></div></section>
+ <section class="card pcard"><h2>${esc(T("parDaily"))}</h2>${last.length?`<div class="scroll"><table class="grid pday"><thead><tr><th>${esc(T("date"))}</th><th>${esc(T("attendance"))}</th><th>${esc(SECN.les[ar?0:1])}</th><th>${esc(SECN.con[ar?0:1])}</th><th>${esc(SECN.rev[ar?0:1])}</th></tr></thead><tbody>
+ ${last.map(r=>`<tr><td>${esc(fmtDate(r.date,L,{weekday:"short",day:"numeric",month:"short"}))}</td><td>${att(r)}</td><td>${sec(r.les)}</td><td>${sec(r.con)}</td><td>${sec(r.rev)}</td></tr>`).join("")}</tbody></table></div>
+ <p class="note">${stIc("ok")} ${esc(T("cleared"))} · ${stIc("nc")} ${esc(T("notCleared"))} · ${stIc("rp")} ${esc(T("parRepeat"))} · ${stIc("nr")} ${esc(T("notRec"))}</p>`:`<p class="note">${esc(T("none"))}</p>`}</section>
+ <section class="card pcard"><h2>${esc(T("parTests"))}</h2>${D.ex.length?`<table class="grid"><tbody>${[...D.ex].sort((x,y)=>(y.finishedOn||y.date)>(x.finishedOn||x.date)?1:-1).map(e=>`<tr><td>${esc(e.finishedOn||e.date)}</td><td>${esc(e.type==="juz"?T("juzTest")+" "+e.juz:T("monthly"))}</td><td><b>${e.total}</b>/100 <span class="pass ${e.pass?"y":"n"}">${esc(T(e.pass?"passed":"failed"))}</span></td><td style="text-align:end">${(e.clips||[]).map((c,i)=>`<button class="btn sm" data-pplay="${esc(e.id)}|${esc(c.k)}">▶ ${i+1}</button>`).join(" ")} <button class="btn sm gold" data-ppdf="${esc(e.id)}">${svg("pdf")}${esc(T("parCard"))}</button></td></tr>`).join("")}</tbody></table><div id="pAud"></div>`:`<p class="note">${esc(T("none"))}</p>`}</section>
+ <section class="card pcard"><h2>🏅 ${esc(T("tCert"))}</h2>${D.ce.length?`<div class="certs">${D.ce.map(c=>`<button class="ccard ${c.type}" data-pcert="${esc(c.id)}"><span class="ci">${c.type==="juz"?(ar?arD(c.juz):c.juz):"★"}</span><span><b>${esc(c.type==="juz"?T("juzTest")+" "+c.juz:T("som"))}</b><small>${esc(c.date)} · ${esc(T("parTapPdf"))}</small></span></button>`).join("")}</div>`:`<p class="note">${esc(T("none"))}</p>`}</section>
+ ${D.di.length?`<section class="card pcard"><h2>${esc(T("tDisc"))}</h2><table class="grid"><tbody>${[...D.di].sort((x,y)=>y.date>x.date?1:-1).slice(0,15).map(x=>{const c=(typeof DCAT!=="undefined"?DCAT:[]).find(k=>k[0]===x.cat);return`<tr><td>${esc(x.date)}</td><td>${x.kind==="m"?"＋":"−"}${x.pts||1}</td><td>${esc(c?(ar?c[4]:c[3]):x.cat||"")}${x.note?` <span class="note">${esc(x.note)}</span>`:""}</td></tr>`}).join("")}</tbody></table></section>`:""}
+ <p class="pfoot">MANAHIL EDUCATION CENTRE · Shariff Tower, Mweni Road, Nairobi · 0740 704 676</p>`}
+document.addEventListener("click",async e=>{const b=e.target.closest("#pportal button");if(!b)return;
+ if(b.dataset.pkid){PAR.sel=b.dataset.pkid;rParent();return}
+ if(b.dataset.plang){try{localStorage.setItem("mnh-lang",b.dataset.plang)}catch(x){}LANG=b.dataset.plang;try{applyLang()}catch(x){}rParent();return}
+ if(b.dataset.pout){window.SITE.signOut();return}
+ if(b.dataset.pver){try{await window.SITE.verify();toast(T("parVerSent"))}catch(x){toast(String(x.message||x))}return}
+ if(b.dataset.pre){location.reload();return}
+ if(b.dataset.ppdf){const ex=EXAMS.find(x=>x.id===b.dataset.ppdf);if(ex)savePdf(paperEl(ex),paperFile(ex));return}
+ if(b.dataset.pcert){const c=CERTS.find(x=>x.id===b.dataset.pcert);if(c)savePdf(certEl(c),certFile(c));return}
+ if(b.dataset.pplay){const[eid,k]=b.dataset.pplay.split("|"),ex=EXAMS.find(x=>x.id===eid);if(!ex)return;b.disabled=true;const u=await clipUrl(ex,k).catch(()=>null);b.disabled=false;const el=$("#pAud");if(!u){toast(T("recMissing"));return}el.innerHTML=`<audio controls autoplay src="${u}" style="width:100%;margin-top:8px"></audio>`;return}});
+document.addEventListener("change",e=>{if(e.target.id==="pMon"){PAR.month=e.target.value;rParent()}});
+
+/* ---- staff side: link parents to students (Teachers & access page) ---- */
+let PLINKS=null;
+async function loadPLinks(){try{PLINKS=await S.list("parents",[])}catch(e){PLINKS=[]}if(tab==="staff")rStaff()}
+function parentSection(){if(PLINKS===null){loadPLinks();return`<section class="card" style="padding:14px;margin:14px 0"><h2 style="margin:0">👪 ${esc(T("parLinks"))}</h2><div class="loading">…</div></section>`}
+ const all=[...RAWSTU].filter(s=>s.cls!=="removed").sort((a,b)=>a.name.localeCompare(b.name)),nm=id=>RAWSTU.find(s=>s.id===id)?.name||id;
+ return`<section class="card" style="padding:14px;margin:14px 0"><h2 style="margin:0 0 4px;font-size:17px">👪 ${esc(T("parLinks"))}</h2><p class="note" style="margin-top:0">${esc(T("parLinksSub"))}</p>
+ <div class="row" style="align-items:flex-end"><label class="fld" style="flex:1;min-width:200px">${esc(T("parEmail"))}<input id="plEm" type="email" placeholder="parent@gmail.com" autocomplete="off"></label>
+ <label class="fld" style="flex:1;min-width:200px">${esc(T("student"))}<select id="plSid"><option value="">—</option>${all.map(s=>`<option value="${esc(s.id)}">${esc(s.name)} · ${esc(s.adm||"")}</option>`).join("")}</select></label><button class="btn pri" data-pladd="1">${esc(T("parAdd"))}</button></div>
+ ${PLINKS.length?`<table class="grid" style="margin-top:10px"><tbody>${PLINKS.sort((a,b)=>a.id.localeCompare(b.id)).map(p=>`<tr><td><b>${esc(p.id)}</b></td><td>${(p.sids||[]).map(id=>`<span class="bchip">${esc(nm(id))}<button class="ib" data-plrm="${esc(p.id)}|${esc(id)}" aria-label="×">×</button></span>`).join(" ")}</td></tr>`).join("")}</tbody></table>`:`<p class="note">${esc(T("none"))}</p>`}
+ <p class="note">${esc(T("parHow"))}</p></section>`}
+document.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.pladd){const em=($("#plEm")?.value||"").trim().toLowerCase(),sid=$("#plSid")?.value;if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){toast(T("parBadEmail"));return}if(!sid){toast(T("parPickStu"));return}
+  const cur=(PLINKS||[]).find(p=>p.id===em),sids=[...new Set([...(cur?.sids||[]),sid])];await S.set("parents",em,{email:em,sids,by:ME.email||"",at:new Date().toISOString()});PLINKS=null;toast(T("parAdded"));rStaff();return}
+ if(b.dataset.plrm){const[em,sid]=b.dataset.plrm.split("|"),cur=(PLINKS||[]).find(p=>p.id===em);if(!cur)return;const sids=(cur.sids||[]).filter(x=>x!==sid);if(sids.length){const{id:_i,...rest}=cur;await S.set("parents",em,{...rest,sids})}else await S.del("parents",em);PLINKS=null;rStaff();return}});
+
 /* ================= boot ================= */
 try{document.documentElement.style.setProperty("--wm",`url("${IMG.crest}")`)}catch(e){}
 $("#dt").value=date;applyLang();navCls();tabs();
@@ -2084,6 +2177,7 @@ function subRecs(){if(unPrev)unPrev();PREVBY={};unPrev=S.sub("rec",[["date",">="
  for(const sid in RECS)if(saveT[sid]&&RECS[sid])fresh[sid]=RECS[sid];RECS=fresh;if(tab==="dash"&&!EXO)rDash();if(tab==="home"&&!EXO)rHome();const ae=document.activeElement;if(tab==="sheet"&&!MUS&&!(ae&&ae.closest("#v-sheet")&&ae.matches("input,textarea,select")))rSheet()})}
 try{await new Promise(r=>setTimeout(r,0));const meta=await import(QM_URL);Q={S:meta.SurahList,P:meta.PageList,J:meta.JuzList,H:meta.HizbQuarterList}}catch(e){console.error(e);$("#v-"+tab).innerHTML=`<div class="loading">${esc(T("qFail"))}</div>`;return}
 try{if(!DEMO&&window.claude&&claude.use){[DB,DL,USER]=await Promise.all([claude.use("db"),claude.use("downloads"),claude.use("user")])}}catch(e){console.error(e)}
+if(!DEMO&&DB&&window.SITE&&window.SITE.parent){try{const me=await USER.me();Object.assign(ME,{id:me.id,name:me.name||"",email:me.email||null,role:"parent",admin:false,cls:[],ready:true})}catch(e){}await parentBoot();return}
 if(DEMO)demoBoot();else dbNote(!DB);
 if(USER&&DB){try{const[me,own,ed]=await Promise.all([USER.me(),USER.isOwner().catch(()=>false),USER.canEdit().catch(()=>false)]);Object.assign(ME,{id:me.id,name:me.name||"",email:me.email||null,avatar:me.avatarUrl||"",admin:!!(own||ed)})}catch(e){console.error(e);ME.admin=false}}
 if(!DB)applyAcl();
