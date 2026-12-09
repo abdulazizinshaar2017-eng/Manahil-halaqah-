@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://halaqa.manahil.co.ke/sitemap.xml
