@@ -5,13 +5,15 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function signed()   { return request.auth != null; }
     // Two-step: true only when this sign-in used the Google Authenticator code.
-    function twoStep()  { return signed() && request.auth.token.firebase.get('sign_in_second_factor', null) != null; }
+    // Email and password only (no Google sign-in), plus the Google Authenticator code.
+    function pwd()      { return signed() && request.auth.token.firebase.sign_in_provider == 'password'; }
+    function twoStep()  { return pwd() && request.auth.token.firebase.get('sign_in_second_factor', null) != null; }
     function owner()    { return signed() && request.auth.token.email != null
                                  && request.auth.token.email_verified == true && twoStep()
                                  && request.auth.token.email.lower() in ['abdulazizinshaar2017@gmail.com']; }
     // Parents: a verified email linked (by the centre) to one or more students sees only those students.
     function pdoc()     { return /databases/$(database)/documents/parents/$(request.auth.token.email.lower()); }
-    function parentOf(sid) { return signed() && request.auth.token.email != null && request.auth.token.email_verified == true
+    function parentOf(sid) { return twoStep() && request.auth.token.email != null && request.auth.token.email_verified == true
                                  && exists(pdoc()) && sid in get(pdoc()).data.get('sids', []); }
     function hasStaff() { return twoStep() && exists(/databases/$(database)/documents/staff/$(request.auth.uid)); }
     function st()       { return get(/databases/$(database)/documents/staff/$(request.auth.uid)).data; }
@@ -30,6 +32,13 @@ service cloud.firestore {
     match /staff/{uid}   { allow read: if signed(); allow write: if admin(); }
     match /classes/{id}  { allow read: if signed(); allow write: if admin(); }
     match /meta/{id}     { allow read: if signed(); allow write: if admin(); }
+    // Access requests: anyone who signs up asks for access; only the administration approves or rejects.
+    match /requests/{uid} {
+      allow read:   if admin() || (signed() && request.auth.uid == uid);
+      allow create: if signed() && request.auth.uid == uid && request.resource.data.status == 'pending';
+      allow update: if admin() || (signed() && request.auth.uid == uid && resource.data.status == 'pending' && request.resource.data.status == 'pending');
+      allow delete: if admin();
+    }
     // Parent links: the parent reads their own; the administration manages them.
     match /parents/{em}  { allow read: if admin() || (signed() && request.auth.token.email != null && request.auth.token.email.lower() == em); allow write: if admin(); }
 
