@@ -673,6 +673,12 @@ body.pmode{overflow:hidden}
 .glinks{display:flex;justify-content:center;margin-top:8px}
 @media (max-width:860px){.gsplit{grid-template-columns:1fr}.gart{padding:12px}.gartin{padding:16px;border-radius:18px}.gverse{padding:8px 0 0}.gbig{font-size:64px;line-height:1.3}.gaya{font-size:20px;margin:6px 0 2px}.gtr{font-size:14px}.gsura,.gpow{display:none}
  .gbrand b{font-size:19px}.gbl{width:48px;height:48px}.gbl img{width:38px;height:38px}.gside{padding:16px 12px 28px;justify-content:flex-start}.glang{position:static;align-self:flex-end;margin:0 4px 10px}.gbox{padding:22px 18px 16px}.gbox h1{font-size:28px}}
+/* two-step verification */
+.gsteps{margin:10px 0 4px;padding-inline-start:20px;color:#2a1d17;font-size:14.5px}.gsteps li{margin:0 0 14px}.gsteps a{color:#8a1c2e;font-weight:600}
+.gqr{display:flex;justify-content:center;margin:10px 0}.gqr svg{width:170px;height:170px;background:#fff;border:1px solid #e6dccb;border-radius:12px;padding:6px}
+.gkey{font-size:12.5px;color:#6b5e55;margin-top:6px;word-break:break-all}.gkey code{font-size:13px;background:#f3ecdf;padding:2px 6px;border-radius:6px;color:#2a1d17}
+.gcode{width:100%;min-height:54px;border:1.5px solid #ddd2c2;border-radius:12px;font:inherit;font-size:26px;letter-spacing:10px;text-align:center;margin:8px 0 0;background:#fbf8f2;box-sizing:border-box}
+.gcode:focus{outline:2px solid #c9a227;background:#fff}
 
 </style>
 </head>
@@ -829,6 +835,7 @@ const I18N = {
   batPick:["Pick students at random","اختيار الطلاب عشوائيًا"], batRepick:["Pick again","إعادة الاختيار"], batPool:["{n} students can take this test.","يمكن لـ {n} طالبًا أداء هذا الاختبار."], batIsDue:["due","مستحق"], batSwap:["Swap for another student","استبدال بطالب آخر"],
   batIssue:["Issue exam to {n} students","إصدار الاختبار لـ {n} طلاب"], batWork:["Preparing the questions…","جارٍ إعداد الأسئلة…"], batDone:["Exam issued to {n} students","تم إصدار الاختبار لـ {n} طلاب"], batNone:["No students can take this test.","لا يوجد طلاب يمكنهم أداء هذا الاختبار."], batNoMore:["No other students left to pick.","لم يبقَ طلاب آخرون للاختيار."],
   batProg:["{d} of {t} tested","اختُبر {d} من {t}"], batSent:["{d} of {t} report cards sent","أُرسلت {d} من {t} بطاقات"], batWait:["Waiting","بانتظار الاختبار"], batSendOne:["Send report card","إرسال البطاقة"], batResend:["Send again","إعادة الإرسال"], batView:["View","عرض"], batAllPdf:["All report cards (PDF)","كل البطاقات (PDF)"], batNext:["Next student","الطالب التالي"],
+  parMfa:["Two-step sign-in","التحقق بخطوتين"],
   parTitle:["Parent portal","بوابة ولي الأمر"], parNone:["No student is linked to this account yet. Please ask the centre to link your email to your child.","لم يُربط أي طالب بهذا الحساب بعد. اطلب من المركز ربط بريدك بابنك."],
   parPos:["Now memorising","يحفظ الآن"], parMonth:["This month","هذا الشهر"], parDays:["days present","أيام حضور"], parAyat:["New ayat","آيات جديدة"], parDaily:["Daily record","السجل اليومي"], parTests:["Tests and report cards","الاختبارات وبطاقات النتائج"], parCard:["Report card","بطاقة النتيجة"], parTapPdf:["tap for PDF","اضغط لتنزيل PDF"], parRepeat:["Repeat","إعادة"],
   pAttP:["Present","حاضر"], pAttA:["Absent","غائب"], pAttL:["Late","متأخر"], pAttE:["Excused","معذور"],
@@ -884,6 +891,41 @@ function showGate(msg,err){
 }
 function hideGate(){if(gate)gate.classList.add("hide")}
 function friendly(e){const c=(e&&e.code)||"";return({"auth/invalid-credential":L("Wrong email or password.","البريد أو كلمة المرور غير صحيحة."),"auth/wrong-password":L("Wrong email or password.","البريد أو كلمة المرور غير صحيحة."),"auth/user-not-found":L("No account with this email — create one first.","لا يوجد حساب بهذا البريد — أنشئ حسابًا أولًا."),"auth/email-already-in-use":L("This email already has an account — sign in instead.","لهذا البريد حساب — سجّل الدخول."),"auth/weak-password":L("Use at least 6 characters.","استخدم ٦ أحرف على الأقل."),"auth/popup-closed-by-user":"","auth/unauthorized-domain":L("This web address is not yet allowed in Firebase (Authentication → Settings → Authorized domains).","هذا العنوان غير مسموح في Firebase بعد."),"auth/network-request-failed":L("No internet connection.","لا يوجد اتصال بالإنترنت.")}[c]??((e&&e.message)||String(e)))}
+/* ---- two-step verification (Google Authenticator / TOTP) ---- */
+const QRLIB="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js";
+const TOTP=()=>window.firebase&&firebase.auth&&firebase.auth.TotpMultiFactorGenerator;
+function box2(html){showGate();const b=gate.querySelector(".gbox");b.innerHTML=`<div class="gport"><img alt="" src="${typeof IMG!=="undefined"?IMG.crest:""}"><span>${L("Manahil Quran Halaqa Portal","بوابة حلقات المناهل القرآنية")}</span></div>`+html;return b}
+function codeScreen(resolver,msg){
+ const b=box2(`<h1>${L("Two-step verification","التحقق بخطوتين")}</h1><p class="gsub">${L("Open <b>Google Authenticator</b> on your phone and type the 6-digit code shown under <b>Manahil Halaqa</b>.","افتح تطبيق <b>Google Authenticator</b> واكتب الرمز المكوّن من ٦ أرقام الظاهر تحت <b>Manahil Halaqa</b>.")}</p>
+ ${msg?`<p class="gmsg err">${esc(msg)}</p>`:""}<form id="gCodeF"><input id="gCode" class="gcode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required placeholder="••••••"><button class="gbtn p" type="submit">${L("Verify","تحقّق")}</button></form>
+ <div class="glinks"><button type="button" id="gBack">${L("Back to sign in","العودة لتسجيل الدخول")}</button></div>`);
+ const inp=b.querySelector("#gCode");setTimeout(()=>inp.focus(),50);
+ b.querySelector("#gBack").onclick=()=>location.reload();
+ b.querySelector("#gCodeF").onsubmit=async e=>{e.preventDefault();const code=inp.value.replace(/\D/g,"");const G=TOTP();
+  const hint=resolver.hints.find(h=>h.factorId===(G&&G.FACTOR_ID))||resolver.hints[0];
+  try{await resolver.resolveSignIn(G.assertionForSignIn(hint.uid,code))}catch(x){console.error(x);codeScreen(resolver,x.code==="auth/invalid-verification-code"?L("That code is not right. Wait for a new code and try again.","الرمز غير صحيح. انتظر رمزًا جديدًا وأعد المحاولة."):(x.message||String(x)))}}}
+function mfaCatch(x){if(x&&x.code==="auth/multi-factor-auth-required"&&x.resolver){codeScreen(x.resolver);return true}return false}
+async function enrolScreen(auth,u,required,msg){
+ if(!u.emailVerified){const b=box2(`<h1>${L("Confirm your email first","أكّد بريدك أولًا")}</h1><p class="gsub">${L("Two-step verification needs a confirmed email. Tap the button, open the link we send to ","يتطلب التحقق بخطوتين بريدًا مؤكدًا. اضغط الزر وافتح الرابط المرسل إلى ")}<b>${esc(u.email||"")}</b>${L(", then come back and tap “I've confirmed”.","، ثم ارجع واضغط «أكّدت».")}</p>
+  <button class="gbtn p" id="gVer">${L("Send confirmation email","إرسال رسالة التأكيد")}</button><button class="gbtn g" id="gVer2">${L("I've confirmed","أكّدت")}</button><div class="glinks"><button type="button" id="gOut">${L("Sign out","تسجيل الخروج")}</button></div>`);
+  b.querySelector("#gVer").onclick=async()=>{try{await u.sendEmailVerification({url:location.origin});b.querySelector("#gVer").textContent=L("Sent — check your inbox","أُرسلت — تحقق من بريدك")}catch(x){alert(x.message)}};
+  b.querySelector("#gVer2").onclick=()=>location.reload();b.querySelector("#gOut").onclick=async()=>{await auth.signOut();location.reload()};return}
+ const G=TOTP();let secret;
+ try{const session=await u.multiFactor.getSession();secret=await G.generateSecret(session)}catch(x){console.error(x);return x}
+ const url=secret.generateQrCodeUrl(u.email||"Manahil","Manahil Halaqa"),key=secret.secretKey;
+ const b=box2(`<h1>${L("Turn on two-step verification","تفعيل التحقق بخطوتين")}</h1><p class="gsub">${required?L("For the safety of the students' records, admin and teacher accounts must use Google Authenticator. This takes one minute, once.","حفاظًا على سجلات الطلاب، يجب على حسابات الإدارة والمعلمين استخدام Google Authenticator. يستغرق ذلك دقيقة واحدة مرة واحدة."):L("Protect your account with Google Authenticator.","احمِ حسابك باستخدام Google Authenticator.")}</p>
+ ${msg?`<p class="gmsg err">${esc(msg)}</p>`:""}
+ <ol class="gsteps"><li>${L("Install <b>Google Authenticator</b>","ثبّت تطبيق <b>Google Authenticator</b>")} — <a href="https://apps.apple.com/app/google-authenticator/id388497605" target="_blank" rel="noopener">App Store</a> · <a href="https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2" target="_blank" rel="noopener">Google Play</a></li>
+ <li>${L("Add the account: scan this code with the app, <b>or</b> on this phone tap the button below.","أضف الحساب: امسح هذا الرمز بالتطبيق، <b>أو</b> اضغط الزر أدناه على هذا الهاتف.")}<div id="gQr" class="gqr"></div><a class="gbtn g" href="${esc(url)}" style="text-decoration:none">＋ ${L("Add to Google Authenticator","إضافة إلى Google Authenticator")}</a>
+ <div class="gkey">${L("Or type this key:","أو اكتب هذا المفتاح:")} <code>${esc(key.replace(/(.{4})/g,"$1 ").trim())}</code></div></li>
+ <li>${L("Type the 6-digit code the app shows:","اكتب الرمز المكوّن من ٦ أرقام الظاهر في التطبيق:")}<form id="gEnrF"><input id="gCode" class="gcode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required placeholder="••••••"><button class="gbtn p" type="submit">${L("Turn on","تفعيل")}</button></form></li></ol>
+ <div class="glinks"><button type="button" id="gOut">${required?L("Sign out","تسجيل الخروج"):L("Not now","ليس الآن")}</button></div>`);
+ b.querySelector("#gOut").onclick=async()=>{if(required){await auth.signOut();location.reload()}else gate.classList.add("hide")};
+ try{if(!window.qrcode)await load(QRLIB);const q=qrcode(0,"M");q.addData(url);q.make();b.querySelector("#gQr").innerHTML=q.createSvgTag({cellSize:4,margin:2})}catch(x){b.querySelector("#gQr").remove()}
+ b.querySelector("#gEnrF").onsubmit=async e=>{e.preventDefault();const code=b.querySelector("#gCode").value.replace(/\D/g,"");
+  try{await u.multiFactor.enroll(G.assertionForEnrollment(secret,code),"Google Authenticator");await auth.signOut();try{sessionStorage.setItem("mnh-mfa-done","1")}catch(x){}location.reload()}
+  catch(x){console.error(x);if(x.code==="auth/requires-recent-login"){await auth.signOut();try{sessionStorage.setItem("mnh-mfa-relog","1")}catch(y){}location.reload();return}
+   enrolScreen(auth,u,required,x.code==="auth/invalid-verification-code"?L("That code is not right. Type the newest code from the app.","الرمز غير صحيح. اكتب أحدث رمز من التطبيق."):(x.message||String(x)))}}}
 async function start(){
  if(!CFG.firebase||!CFG.firebase.apiKey||/PASTE/.test(CFG.firebase.apiKey)){document.body.insertAdjacentHTML("beforeend",`<div id="gate"><div class="gbox"><h1>Setup needed</h1><p class="gsub">Open <b>config.js</b> and paste your Firebase settings (see README).</p></div></div>`);return}
  try{for(const s of SDK)await load(s)}catch(e){showGate(L("Could not reach the sign-in service. Check the internet connection and reload.","تعذّر الوصول إلى خدمة الدخول. تحقق من الاتصال ثم أعد التحميل."),true);return}
@@ -895,21 +937,31 @@ async function start(){
   if(b.id==="gEye"){const p=document.getElementById("gPass");p.type=p.type==="password"?"text":"password";return}
   if(b.dataset.gl){try{localStorage.setItem("mnh-lang",b.dataset.gl)}catch(x){}location.reload();return}
   if(b.id==="gGoogle"){try{const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});
-    if(/iPhone|iPad|Android/i.test(navigator.userAgent))await auth.signInWithRedirect(p);else await auth.signInWithPopup(p)}catch(x){const m=friendly(x);if(m)showGate(m,true)}}
+    if(/iPhone|iPad|Android/i.test(navigator.userAgent))await auth.signInWithRedirect(p);else await auth.signInWithPopup(p)}catch(x){if(mfaCatch(x))return;const m=friendly(x);if(m)showGate(m,true)}}
   if(b.id==="gNew"){mode=mode==="in"?"new":"in";document.getElementById("gName").classList.toggle("hide",mode==="in");document.getElementById("gIn").textContent=mode==="in"?L("Sign in","تسجيل الدخول"):L("Create account","إنشاء الحساب");b.textContent=mode==="in"?L("Create an account","إنشاء حساب"):L("I already have an account","لدي حساب")}
   if(b.id==="gForgot"){const em=document.getElementById("gEmail").value.trim();if(!em){showGate(L("Type your email first, then press “Forgot password?”.","اكتب بريدك أولًا ثم اضغط «نسيت كلمة المرور؟»."),true);return}
     try{await auth.sendPasswordResetEmail(em);showGate(L("A reset link was sent to ","أُرسل رابط إعادة التعيين إلى ")+em)}catch(x){showGate(friendly(x),true)}}});
  document.addEventListener("submit",async e=>{if(e.target.id!=="gForm")return;e.preventDefault();const em=document.getElementById("gEmail").value.trim(),pw=document.getElementById("gPass").value,nm=document.getElementById("gName").value.trim();
-  try{if(mode==="new"){const c=await auth.createUserWithEmailAndPassword(em,pw);if(nm)await c.user.updateProfile({displayName:nm});try{await c.user.sendEmailVerification({url:location.origin})}catch(x){}}else await auth.signInWithEmailAndPassword(em,pw)}catch(x){showGate(friendly(x),true)}});
+  try{if(mode==="new"){const c=await auth.createUserWithEmailAndPassword(em,pw);if(nm)await c.user.updateProfile({displayName:nm});try{await c.user.sendEmailVerification({url:location.origin})}catch(x){}}else await auth.signInWithEmailAndPassword(em,pw)}catch(x){if(mfaCatch(x))return;showGate(friendly(x),true)}});
  window.SITE={signOut:async()=>{await auth.signOut();location.reload()},verify:async()=>{if(auth.currentUser)await auth.currentUser.sendEmailVerification({url:location.origin})}};
  let booted=false;
  auth.onAuthStateChanged(async u=>{
-  if(!u){if(booted){location.reload();return}showGate();return}
-  if(booted)return;booted=true;hideGate();
+  if(!u){if(booted){location.reload();return}let m="";try{if(sessionStorage.getItem("mnh-mfa-done")){m=L("Two-step verification is on. Sign in again — you will be asked for the code from Google Authenticator.","تم تفعيل التحقق بخطوتين. سجّل الدخول مرة أخرى وسيُطلب منك رمز Google Authenticator.");sessionStorage.removeItem("mnh-mfa-done")}else if(sessionStorage.getItem("mnh-mfa-relog")){m=L("For safety, sign in once more, then turn on two-step verification.","للأمان، سجّل الدخول مرة أخرى ثم فعّل التحقق بخطوتين.");sessionStorage.removeItem("mnh-mfa-relog")}}catch(e){}showGate(m);return}
+  if(booted)return;
   const email=(u.email||"").toLowerCase(),owner=OWN.includes(email)&&!!u.emailVerified,name=u.displayName||email.split("@")[0];
   try{await fs.collection("users").doc(u.uid).set({name,email,photo:u.photoURL||"",seen:new Date().toISOString()},{merge:true})}catch(e){console.error(e)}
   let st=null;try{const d=await fs.collection("staff").doc(u.uid).get();st=d.exists?d.data():null}catch(e){console.error(e)}
-  const role=owner?"admin":(st&&st.role)||"none",cls=role==="teacher"?((st&&st.classes)||[]).slice(0,30):null,sig=role+"|"+JSON.stringify(cls);
+  const role0=owner?"admin":(st&&st.role)||"none",factors=(u.multiFactor&&u.multiFactor.enrolledFactors)||[];
+  let second=null;try{const t=await u.getIdTokenResult();second=t.claims&&t.claims.firebase&&t.claims.firebase.sign_in_second_factor}catch(e){}
+  if(role0!=="none"&&TOTP()){
+   if(!factors.length){const err=await enrolScreen(auth,u,true);if(!err)return;
+    if(!/operation-not-allowed|admin-restricted|not-enabled|configuration/i.test((err.code||"")+(err.message||""))){showGate(err.message||String(err),true);return}
+    console.warn("Two-step not switched on in Firebase yet; continuing without it.")}
+   else if(!second){await auth.signOut();showGate(L("Please sign in again and enter your Google Authenticator code.","سجّل الدخول مرة أخرى وأدخل رمز Google Authenticator."));return}}
+  booted=true;hideGate();
+  try{if(sessionStorage.getItem("mnh-mfa-done")){sessionStorage.removeItem("mnh-mfa-done")}}catch(e){}
+  window.SITE.mfa=factors.length>0;window.SITE.enrol=()=>enrolScreen(auth,u,false);
+  const role=role0,cls=role==="teacher"?((st&&st.classes)||[]).slice(0,30):null,sig=role+"|"+JSON.stringify(cls);
   fs.collection("staff").doc(u.uid).onSnapshot(d=>{const x=d.exists?d.data():null,r=owner?"admin":(x&&x.role)||"none",c=r==="teacher"?((x&&x.classes)||[]).slice(0,30):null;if(r+"|"+JSON.stringify(c)!==sig)location.reload()},()=>{});
   if(role==="none"){let sids=[];try{const pd=await fs.collection("parents").doc(email).get();sids=pd.exists?(pd.data().sids||[]):[]}catch(e){console.error(e)}
    let picked="";try{picked=sessionStorage.getItem("mnh-role")||""}catch(e){}
@@ -926,7 +978,7 @@ async function start(){
   const downloads={save:async({filename,data})=>{const blob=data instanceof Blob?data:new Blob([data]);const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000)}};
   done({db,user,downloads});
  });
- auth.getRedirectResult().catch(x=>{const m=friendly(x);if(m)showGate(m,true)});
+ auth.getRedirectResult().catch(x=>{if(mfaCatch(x))return;const m=friendly(x);if(m)showGate(m,true)});
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 })();
@@ -2156,7 +2208,7 @@ async function parentBoot(){const P=window.SITE.parent;document.body.classList.a
  EXAMS=EXRAW=PAR.kids.flatMap(s=>PAR.data[s.id].ex);CERTS=CERTRAW=PAR.kids.flatMap(s=>PAR.data[s.id].ce);DISC=DISCRAW=PAR.kids.flatMap(s=>PAR.data[s.id].di);
  PAR.sel=PAR.kids[0]?.id||null;rParent()}
 function pHead(){return`<header class="phd"><img class="pcr" alt="" src="${IMG.crest}"><div class="pt"><img class="pcl" alt="مركز المناهل التعليمي" src="${IMG.calli}"><b>${esc(T("parTitle"))}</b></div>
- <div class="pme"><span>${esc(ME.email||"")}</span><button class="btn sm" data-plang="${LANG==="ar"?"en":"ar"}">${LANG==="ar"?"English":"العربية"}</button><button class="btn sm" data-pout="1">${esc(T("signOut"))}</button></div></header>`}
+ <div class="pme"><span>${esc(ME.email||"")}</span><button class="btn sm" data-plang="${LANG==="ar"?"en":"ar"}">${LANG==="ar"?"English":"العربية"}</button>${window.SITE&&!window.SITE.mfa&&window.SITE.enrol?`<button class="btn sm" data-pmfa="1">🔐 ${esc(T("parMfa"))}</button>`:""}<button class="btn sm" data-pout="1">${esc(T("signOut"))}</button></div></header>`}
 function pVerify(box){box.innerHTML=pHead()+`<section class="card pcard" style="text-align:center"><h2>✉️ ${esc(T("parVerT"))}</h2><p>${esc(T("parVerP",{e:ME.email||""}))}</p><button class="btn gold" data-pver="1">${esc(T("parVerSend"))}</button> <button class="btn" data-pre="1">${esc(T("parVerDone"))}</button></section>`}
 const stIc=st=>st?`<span class="pst ${st}">${({ok:"✓",nc:"✕",rp:"↻",nr:"◷"})[st]||""}</span>`:"";
 function rParent(){const box=$("#pportal");if(!box)return;const L=LANG,ar=L==="ar";box.setAttribute("dir",ar?"rtl":"ltr");
@@ -2185,6 +2237,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("#pportal b
  if(b.dataset.pkid){PAR.sel=b.dataset.pkid;rParent();return}
  if(b.dataset.plang){try{localStorage.setItem("mnh-lang",b.dataset.plang)}catch(x){}LANG=b.dataset.plang;try{applyLang()}catch(x){}rParent();return}
  if(b.dataset.pout){window.SITE.signOut();return}
+ if(b.dataset.pmfa){window.SITE.enrol();return}
  if(b.dataset.pver){try{await window.SITE.verify();toast(T("parVerSent"))}catch(x){toast(String(x.message||x))}return}
  if(b.dataset.pre){location.reload();return}
  if(b.dataset.ppdf){const ex=EXAMS.find(x=>x.id===b.dataset.ppdf);if(ex)savePdf(paperEl(ex),paperFile(ex));return}
