@@ -692,6 +692,8 @@ body.pmode{overflow:hidden}
 .gcode{width:100%;min-height:54px;border:1.5px solid #ddd2c2;border-radius:12px;font:inherit;font-size:26px;letter-spacing:10px;text-align:center;margin:8px 0 0;background:#fbf8f2;box-sizing:border-box}
 .gcode:focus{outline:2px solid #c9a227;background:#fff}
 .gacc{border:1px solid #efe4cf;border-radius:12px;background:#fbf8f2;padding:4px 14px;margin:8px 0 12px}.gacc div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #f0e8da;font-size:14px}.gacc div:last-child{border:0}.gacc span{color:#7a6a5c}.gacc b{text-align:end;word-break:break-all}
+#boot .bslow{margin-top:14px;max-width:320px}#boot .bslow p{font-size:14px;color:#f3dfae;margin:0 0 10px}
+#boot .bslow button{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:8px 16px;font:inherit;cursor:pointer;margin:0 4px}
 
 </style>
 </head>
@@ -954,11 +956,14 @@ function pendingScreen(auth,u,req){const rej=req&&req.status==="rejected",W={adm
  ${rej?"":`<button class="gbtn p" id="gAgain">${L("Check again","تحقّق مرة أخرى")}</button>`}<div class="glinks"><button type="button" id="gOut">${L("Sign out","تسجيل الخروج")}</button></div>`);
  const v=b.querySelector("#gVer");if(v)v.onclick=async()=>{try{await u.sendEmailVerification({url:location.origin});v.textContent=L("Sent — check your inbox","أُرسلت — تحقق من بريدك")}catch(x){alert(x.message)}};
  const ag=b.querySelector("#gAgain");if(ag)ag.onclick=()=>location.reload();b.querySelector("#gOut").onclick=async()=>{await auth.signOut();location.reload()}}
-async function start(){
+function slowNote(){const b=document.getElementById("boot");if(!b||document.querySelector("#gate:not(.hide)"))return;const i=b.querySelector(".bootin")||b;if(i.querySelector(".bslow"))return;
+ i.insertAdjacentHTML("beforeend",`<div class="bslow"><p>${L("This is taking longer than usual. Check the internet connection.","يستغرق هذا وقتًا أطول من المعتاد. تحقق من الاتصال بالإنترنت.")}</p><button type="button" id="bRe">${L("Reload","إعادة التحميل")}</button> <button type="button" id="bOut">${L("Sign out","تسجيل الخروج")}</button></div>`);
+ i.querySelector("#bRe").onclick=()=>location.reload();i.querySelector("#bOut").onclick=async()=>{try{if(AM&&AUTH)await AM.signOut(AUTH)}catch(e){}try{indexedDB.deleteDatabase("firebaseLocalStorageDb")}catch(e){}location.reload()}}
+async function start(){setTimeout(slowNote,12000);
  if(!CFG.firebase||!CFG.firebase.apiKey||/PASTE/.test(CFG.firebase.apiKey)){document.body.insertAdjacentHTML("beforeend",`<div id="gate"><div class="gbox"><h1>Setup needed</h1><p class="gsub">Open <b>config.js</b> and paste your Firebase settings (see README).</p></div></div>`);return}
  let appM;try{[appM,AM,FM]=await Promise.all([import(MOD("app")),import(MOD("auth")),import(MOD("firestore"))])}catch(e){console.error(e);showGate(L("Could not reach the sign-in service. Check the internet connection and reload.","تعذّر الوصول إلى خدمة الدخول. تحقق من الاتصال ثم أعد التحميل."),true);return}
  const app=appM.initializeApp(CFG.firebase),A=AM.getAuth(app);AUTH=A;
- let F0;try{F0=FM.initializeFirestore(app,{localCache:FM.persistentLocalCache({tabManager:FM.persistentMultipleTabManager()})})}catch(e){F0=FM.getFirestore(app)}
+ const F0=FM.getFirestore(app);
  /* small wrappers so the rest of the code keeps the familiar shape */
  const W=u=>{if(!u||u._w)return u;u._w=1;u.sendEmailVerification=o=>AM.sendEmailVerification(u,o);u.updateProfile=p=>AM.updateProfile(u,p);try{u.multiFactor=AM.multiFactor(u)}catch(e){}return u};
  const auth={get currentUser(){return W(A.currentUser)},signOut:()=>AM.signOut(A),onAuthStateChanged:cb=>AM.onAuthStateChanged(A,u=>cb(W(u))),
@@ -988,7 +993,7 @@ async function start(){
   const prov=tok&&tok.claims&&tok.claims.firebase&&tok.claims.firebase.sign_in_provider;
   if(prov&&prov!=="password"){await auth.signOut();showGate(L("Please sign in with your email and password. Google sign-in is not used for this system.","سجّل الدخول ببريدك الإلكتروني وكلمة المرور. لا يُستخدم الدخول عبر Google في هذا النظام."),true);return}
   const email=(u.email||"").toLowerCase(),owner=OWN.includes(email)&&!!u.emailVerified,name=u.displayName||email.split("@")[0];
-  try{await fs.collection("users").doc(u.uid).set({name,email,photo:u.photoURL||"",seen:new Date().toISOString()},{merge:true})}catch(e){console.error(e)}
+  fs.collection("users").doc(u.uid).set({name,email,photo:u.photoURL||"",seen:new Date().toISOString()},{merge:true}).catch(e=>console.error(e));
   let st=null;try{const d=await fs.collection("staff").doc(u.uid).get();st=d.exists?d.data():null}catch(e){console.error(e)}
   let sids=[];if(!owner&&!st){try{const pd=await fs.collection("parents").doc(email).get();sids=pd.exists?(pd.data().sids||[]):[]}catch(e){console.error(e)}}
   if(!owner&&!st&&!sids.length){let want="teacher";try{want=sessionStorage.getItem("mnh-role")||"teacher"}catch(e){}
