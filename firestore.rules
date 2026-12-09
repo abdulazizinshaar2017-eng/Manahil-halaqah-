@@ -1,6 +1,6 @@
 rules_version = '2';
 // Manahil Quran Halaqa — who may read and write what.
-// Replace YOUR-ADMIN-EMAIL@gmail.com with the administrator email(s) from config.js (lower case).
+// Replace abdulazizinshaar2017@gmail.com with the administrator email(s) from config.js (lower case).
 service cloud.firestore {
   match /databases/{database}/documents {
     function signed()   { return request.auth != null; }
