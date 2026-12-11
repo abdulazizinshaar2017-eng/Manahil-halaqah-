@@ -648,6 +648,39 @@ body.pmode{overflow:hidden}
 #boot p{margin:4px 0 0;font-size:14px;color:#d8c39a}
 #boot .bspin{width:34px;height:34px;border-radius:50%;border:3px solid rgba(226,184,100,.25);border-top-color:#e2b864;animation:bspin .9s linear infinite;margin-top:14px}
 @keyframes bspin{to{transform:rotate(360deg)}}
+/* ===== laptops and short screens: the whole menu fits, nothing hidden in a tiny scroll box ===== */
+@media (min-width:861px){
+ .side{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+ .side .nav{flex:1 0 auto;overflow:visible}
+}
+@media (min-width:861px) and (max-height:900px){
+ .brand{flex-direction:row;justify-content:center;gap:10px;padding:10px 10px}
+ .brand .crest{width:42px!important;height:42px!important}
+ .brand .calli{height:34px;width:auto}.brand .en{display:none}
+ .idchip{margin:8px 10px 0!important;padding:6px 8px!important}
+ .clsw{margin:6px 10px 0!important}
+ .side .nav{gap:1px;padding:8px 10px}
+ .side .nav button{min-height:36px;font-size:14px;padding:0 12px;border-radius:10px}
+ .side .nav button svg{width:18px;height:18px}
+ .navsec{margin:6px 4px 2px;padding:6px 8px 2px}
+ .sidefoot{padding:8px 10px;gap:6px}
+}
+@media (min-width:861px) and (max-height:640px){
+ .brand .calli{height:28px}
+ .side .nav button{min-height:32px;font-size:13.5px}
+ .navsec small{display:none}
+ .sidefoot .st{display:none}
+}
+@media (min-width:861px) and (max-height:900px){
+ .brand{padding:8px 12px;justify-content:flex-start}.brand .crest{margin:0!important;flex:none}
+ .idchip{padding:4px 8px!important}.idchip img{width:28px!important;height:28px!important}.idchip .btn{min-height:30px!important;padding:0 10px!important}
+}
+@media (min-width:861px) and (max-height:640px){
+ .clsw>span{display:none}.clsw select{min-height:34px!important;padding-block:4px!important}
+ .side .nav button{min-height:29px;font-size:13px}.side .nav{padding:6px 10px}
+ .navsec{margin:4px 4px 0;padding:4px 8px 0}
+ .sidefoot{padding:6px 10px}.sidefoot .seg button,.sidefoot button{min-height:30px!important}
+}
 
 #gate{position:fixed;inset:0;z-index:9999;overflow:auto;background:#f6f1e7;font-family:Figtree,Amiri,system-ui,sans-serif;color:#2a1d17}
 #gate.hide{display:none}
