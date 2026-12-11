@@ -696,6 +696,9 @@ body.pmode{overflow:hidden}
  .top{margin-bottom:10px}
 }
 @media (min-width:1100px) and (max-height:900px){#v-dash .kpis,#v-home .kpis{grid-template-columns:repeat(8,minmax(0,1fr))!important}#v-dash .kpi span,#v-home .kpi span{font-size:11.5px;line-height:1.25}}
+/* sign out at the bottom of the menu */
+.side .nav .navout{margin-top:6px;border-top:1px solid #efe6d6;border-radius:0 0 12px 12px;color:#a11d2f}
+.side .nav .navout:hover{background:#fbecee;color:#7a1626}
 
 #gate{position:fixed;inset:0;z-index:9999;overflow:auto;background:#f6f1e7;font-family:Figtree,Amiri,system-ui,sans-serif;color:#2a1d17}
 #gate.hide{display:none}
@@ -1881,8 +1884,9 @@ function applyAcl(){const mine=STAFF.find(x=>x.id===ME.id);
  if(tab==="staff"&&ME.role!=="admin"){tab="home";tabs()}}
 function roleLabel(r){return T({admin:"roleAdmin",supervisor:"roleSup",teacher:"roleTeacher",none:"roleNone"}[r]||"roleNone")}
 function idChip(){const el=$("#idchip");if(!el)return;if(!USER||!DB){el.classList.add("hide");return}el.classList.remove("hide");
- el.innerHTML=`<img alt="" src="${esc(ME.avatar||IMG.crest)}"><div><b></b><small>${esc(roleLabel(ME.role))}${ME.role==="teacher"&&ME.cls?.length?" · "+esc(ME.cls.map(id=>LANG==="ar"?clsOf(id).ar:clsOf(id).name).join(", ")):""}</small></div>${window.SITE?`<button class="btn sm" id="sOut" title="${esc(T("signOut"))}">${esc(T("signOut"))}</button>`:""}`;
- el.querySelector("b").textContent=ME.name||T("you")}
+ el.innerHTML=`<img alt="" src="${esc(ME.avatar||IMG.crest)}"><div><b></b><small>${esc(roleLabel(ME.role))}${ME.role==="teacher"&&ME.cls?.length?" · "+esc(ME.cls.map(id=>LANG==="ar"?clsOf(id).ar:clsOf(id).name).join(", ")):""}</small></div>`;
+ el.querySelector("b").textContent=ME.name||T("you");
+ const nav=$(".side .nav");if(nav&&window.SITE){let o=$("#sOut");if(!o){o=document.createElement("button");o.id="sOut";o.className="navout";nav.appendChild(o)}o.title=T("signOut");o.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg><span>${esc(T("signOut"))}</span>`}}
 function rLocked(){const v=$("#v-"+tab)||$("#v-home");
  v.innerHTML=`<section class="card lockc"><img alt="" src="${esc(IMG.crest)}"><h1>${esc(T("lockT",{n:ME.name||""}))}</h1><p>${esc(T("lockP"))}</p><p class="note">${esc(T("lockP2"))}</p><button class="btn gold" data-demo="1" style="margin-top:12px">▶ ${esc(T("demoTry"))}</button></section>`}
 async function rStaff(){const v=$("#v-staff");if(!v)return;
@@ -1949,7 +1953,7 @@ document.addEventListener("click",e=>{const dtr=e.target.closest("tr[data-dfilt]
  if(b.dataset.tab){tab=b.dataset.tab;tabs();return}
  if(b.dataset.qa){quickAction(b.dataset.qa,b);return}
  if(b.id==="bkOut"){exportAll();return}
- if(b.id==="sOut"){window.SITE?.signOut();return}
+ if(b.id==="sOut"||b.closest&&b.closest("#sOut")){window.SITE?.signOut();return}
  if(b.dataset.dcat){DSC.cat=b.dataset.dcat;DSC.sid=$("#dStu")?.value||DSC.sid;DSC.date=$("#dDate")?.value||DSC.date;const c=dcat(DSC.cat);DSC.pts=c[2];document.querySelectorAll("#v-disc .dchip").forEach(x=>x.classList.toggle("on",x===b));const p=$("#dPts");if(p)p.value=c[2];return}
  if(b.id==="dAdd"){addDisc();return}
  if(b.dataset.hit){STF.pick=b.dataset.hit;const st=STAFF.find(x=>x.id===STF.pick);if(st){STF.role=st.role;STF.cls=[...(st.classes||[])];STF.edit=st.id}rStaff();return}
