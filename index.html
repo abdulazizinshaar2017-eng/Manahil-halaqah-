@@ -728,6 +728,25 @@ a.btn{text-decoration:none}
 html,body,main{background:#fff}
 .card{box-shadow:0 1px 3px rgba(60,30,20,.06)}
 
+/* Quran status: memorising vs hafidh */
+.hzrow{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end;margin:4px 0 12px;padding:10px 12px;border-radius:12px;background:#fbf7ee;border:1px solid #efe3c4}
+.hzrow .fld{min-width:240px}.hzprog{flex:1 1 300px}
+.sylc.hz-on{border-color:#c9a13b;box-shadow:inset 4px 0 0 #c9a13b}
+.sylc.hz-on .hzrow{background:linear-gradient(90deg,#fff6dc,#fffdf6);border-color:#e6cf91}
+.sylc.hz-on [data-y="juz"],.sylc.hz-on [data-y="cs"]{opacity:.45;pointer-events:none}
+.sylc.hz-on .sblk.les{display:none}
+.mprog{font-size:13px}.mp-t{display:flex;justify-content:space-between;gap:10px;margin-bottom:5px}.mp-t span{color:var(--mut)}
+.mp-bar{position:relative;height:12px;border-radius:999px;background:#eee6d6;overflow:visible}
+.mp-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#2f6b4f,#4f9a73);transition:width .6s}
+.mp-bar em{position:absolute;top:-3px;transform:translateX(-50%);font-style:normal;font-size:10px;font-weight:700;background:#2f6b4f;color:#fff;border-radius:6px;padding:1px 5px;line-height:16px;white-space:nowrap}
+.mprog.hz .mp-bar i{background:linear-gradient(90deg,#c9a13b,#e8c766)}.mprog.hz b{color:#8a6a12}
+.mprog.big .mp-bar{height:14px}
+.badge.hz{background:#fff3cf;color:#8a6a12;border:1px solid #e6cf91}
+.hzcell{display:flex;align-items:center;gap:8px;color:#8a6a12;font-weight:600;font-size:13px;padding:10px;background:#fffaf0;border:1px dashed #e6cf91;border-radius:10px}
+.shf{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.shf .chip small{opacity:.7;margin-inline-start:4px}
+.hzcell svg{width:18px;height:18px;flex:none}
+.mini{display:block;height:6px;border-radius:9px;background:#eee6d6;margin-top:5px;overflow:hidden;max-width:150px}.mini i{display:block;height:100%;background:linear-gradient(90deg,#2f6b4f,#4f9a73)}.minit{display:block;font-size:10.5px!important;color:var(--mut)}
+
 #gate{position:fixed;inset:0;z-index:9999;overflow:auto;background:#f6f1e7;font-family:Figtree,Amiri,system-ui,sans-serif;color:#2a1d17}
 #gate.hide{display:none}
 #gate[dir=rtl],#gate[dir=rtl] *{font-family:Amiri,Figtree,serif}
@@ -855,7 +874,7 @@ const I18N = {
   sPresent:["Present this session","حاضر في هذه الفترة"], sAbsent:["Absent","غائب"], sLes:["Lessons cleared","دروس مُجازة"], sRep:["To repeat","للإعادة"], sDue:["Juz tests due","اختبارات مستحقة"], sPerf:["Class performance","أداء الحلقة"],
   // syllabus
   sylTitle:["Student syllabus","منهج الطلاب"], sylSub:["Set each student's daily portion. The system then plans lesson, connection and revision every day.","حدّد المقرر اليومي لكل طالب، ثم يخطط النظام الدرس والربط والمراجعة كل يوم تلقائيًا."],
-  direction:["Order","الاتجاه"], dirFwd:["Descending — Al-Baqara → An-Naas (each juz in mushaf order)","تنازلي: من البقرة إلى الناس (كل جزء بترتيب المصحف)"], dirRev:["Ascending — An-Naas → Al-Baqara (surahs reversed in each juz)","تصاعدي: من الناس إلى البقرة (السور معكوسة في كل جزء)"], dirRevM:["Ascending — An-Naas → Al-Baqara (each juz in mushaf order)","تصاعدي: من الناس إلى البقرة (كل جزء بترتيب المصحف)"], dirFwdR:["Descending — Al-Baqara → An-Naas (last surah of each juz first)","تنازلي: من البقرة إلى الناس (آخر سورة في الجزء أولًا)"], rdFwd:["Descending — Al-Baqara → An-Naas","تنازلي: من البقرة إلى الناس"], rdRev:["Ascending — An-Naas → Al-Baqara","تصاعدي: من الناس إلى البقرة"], revOrder:["Revision order","اتجاه المراجعة"],
+  direction:["Order","الاتجاه"], dirFwd:["Descending — Al-Baqara → An-Naas (each juz in mushaf order)","تنازلي: من البقرة إلى الناس (كل جزء بترتيب المصحف)"], dirRev:["Ascending — An-Naas → Al-Baqara (surahs reversed in each juz)","تصاعدي: من الناس إلى البقرة (السور معكوسة في كل جزء)"], dirRevM:["Ascending — An-Naas → Al-Baqara (each juz in mushaf order)","تصاعدي: من الناس إلى البقرة (كل جزء بترتيب المصحف)"], hzStatus:["Quran status","حالة الحفظ"], hzMem:["Memorising — in progress","في مرحلة الحفظ"], hzComp:["Completed the Quran (hafidh) — revision","أتمّ حفظ القرآن (حافظ) — مراجعة"], hzBadge:["Hafidh ✓ completed","حافظ ✓ أتمّ الحفظ"], hzDone:["Completed the whole Quran","أتمّ حفظ القرآن كاملًا"], mpMem:["{d} of 30 juz memorised","حفظ {d} من 30 جزءًا"], mpLeft:["{l} juz left · ≈{pg} pages","المتبقي {l} جزء · نحو {pg} صفحة"], hzNoLes:["Hafidh — no new lesson","حافظ — لا درس جديد"], hzNoCon:["Hafidh — revision only","حافظ — مراجعة فقط"], shfAll:["All","الكل"], shfMem:["Memorising","في الحفظ"], shfHaf:["Completed (hafidh)","الحفّاظ"], dirFwdR:["Descending — Al-Baqara → An-Naas (last surah of each juz first)","تنازلي: من البقرة إلى الناس (آخر سورة في الجزء أولًا)"], rdFwd:["Descending — Al-Baqara → An-Naas","تنازلي: من البقرة إلى الناس"], rdRev:["Ascending — An-Naas → Al-Baqara","تصاعدي: من الناس إلى البقرة"], revOrder:["Revision order","اتجاه المراجعة"],
   curJuz:["Current juz","الجزء الحالي"], nextAt:["Next lesson starts at","يبدأ الدرس القادم من"], daily:["Daily lesson","الدرس اليومي"],
   unitAyat:["ayat","آية"], unitPage:["pages","صفحة"], revDaily:["Revision per day","المراجعة اليومية"], doneJuz:["Completed juz","الأجزاء المحفوظة"],
   quarter:["¼ juz","ربع جزء"], half:["½ juz","نصف جزء"], one:["1 juz","جزء"], two:["2 juz","جزآن"],
@@ -1246,14 +1265,16 @@ const SECS=[["les","lesson","الدرس","#2f6b4f"],["con","connection","الر�
 
 /* ================= planning ================= */
 function portionLen(sq,a,syl){if(syl.unit==="page"){let w=0,i=a;while(i<sq.length){w+=1/pageAyat(sq[i]);i++;if(w>=syl.amt-1e-9)break}return Math.max(1,i-a)}return Math.max(1,Math.round(syl.amt||1))}
-function planLesson(stu){const y=stu.syl,st=stu.st;if(!y||!st)return null;if(st.testDue)return{locked:true,juz:st.juz};
+function planLesson(stu){const y=stu.syl,st=stu.st;if(!y||!st||y.hafidh||st.finished)return null;if(st.testDue)return{locked:true,juz:st.juz};
  const sq=seq(st.juz,y.dir),a=Math.min(st.idx||0,sq.length-1),b=st.ov&&st.ov.a===a&&st.ov.b>=a&&st.ov.b<sq.length?st.ov.b:Math.min(a+portionLen(sq,a,y)-1,sq.length-1);return{juz:st.juz,from:sq[a],to:sq[b],a,b}}
-function planConn(stu,lp){if(!stu.syl||!stu.st)return null;const sq=seq(stu.st.juz,stu.syl.dir);
+function planConn(stu,lp){if(!stu.syl||!stu.st||isHafidh(stu))return null;const sq=seq(stu.st.juz,stu.syl.dir);
  if(lp&&lp.locked)return{juz:stu.st.juz,from:sq[0],to:sq[sq.length-1]};if(!lp||lp.a<1)return{empty:true,juz:stu.st.juz};return{juz:stu.st.juz,from:sq[0],to:sq[lp.a-1]}}
 /* revision runs through the completed juz in mushaf order, measured in maqra (¼ hizb = ⅛ juz) */
 const autoDone=(dir,juz)=>isAsc(dir)?Array.from({length:30-juz},(_,i)=>juz+1+i):Array.from({length:Math.max(0,juz-1)},(_,i)=>i+1);
 /* completed juz follow the order and current juz, unless the teacher adjusted them by hand on the syllabus card */
-const doneOf=(st,y)=>!st?[]:st.doneManual?(st.done||[]):autoDone(y?.dir||"fwd",st.juz||1);
+const ALLJ=Array.from({length:30},(_,i)=>i+1);
+const isHafidh=s=>!!(s&&(s.syl?.hafidh||s.st?.finished));
+const doneOf=(st,y)=>!st?[]:(y?.hafidh||st.finished)?ALLJ:st.doneManual?(st.done||[]):autoDone(y?.dir||"fwd",st.juz||1);
 const RVC={};
 const revIds=(done,rd)=>{const ds=[...new Set(done)].sort((x,y)=>x-y),k=ds.join(",")+(rd||"");if(RVC[k])return RVC[k];const o=[];if(rd&&rd!=="fwd"){for(const j of (isAsc(rd)?ds.reverse():ds))o.push(...seq(j,rd))}else for(const j of ds){for(let i=jStart(j);i<=Q.J[j+1]-1;i++)o.push(i)}return RVC[k]=o};
 const rdOf=y=>y&&["fwdr","rev","revm"].includes(y.revDir)?y.revDir:"fwd";
@@ -1263,6 +1284,9 @@ function planRev(stu){const y=stu.syl,st=stu.st;if(!y||!st)return null;const don
  if(rv.ov&&rv.ov.a===a&&rv.ov.b>=a&&rv.ov.b<L)b=rv.ov.b;else if(rdOf(y)!=="fwd"){const goal=(y&&y.revAmt||0.5)*20;let w=0;b=a;w+=1/pageAyat(ids[a]);while(b+1<L&&w<goal-1e-9){b++;w+=1/pageAyat(ids[b])}}else{const q=bsr(Q.H,ids[a]),lim=Q.H[Math.min(q+revK(y),Q.H.length-1)];b=a;while(b+1<L&&ids[b+1]<lim)b++}
  return{juz:juzOf(ids[a]),from:ids[a],to:ids[b],a,b}}
 function advRev(stu){const p=planRev(stu);if(!p||p.empty)return;stu.st.rv={pos:(p.b+1)%revIds(doneOf(stu.st,stu.syl),rdOf(stu.syl)).length}}
+function memProg(s){if(isHafidh(s))return{done:30,pct:100,left:0};const y=s.syl,st=s.st;if(!y||!st)return null;const d=doneOf(st,y).filter(j=>j!==st.juz).length,sq=seq(st.juz,y.dir),f=st.testDue?1:Math.min(1,(st.idx||0)/sq.length),m=Math.min(30,d+f);return{done:m,pct:Math.round(m/30*1000)/10,left:30-m}}
+function progBar(s,big){const p=memProg(s);if(!p)return"";const h=isHafidh(s),ar=LANG==="ar",n=x=>Math.round(x*10)/10;
+ return`<div class="mprog${h?" hz":""}${big?" big":""}"><div class="mp-t"><b>${h?esc(T("hzDone")):esc(T("mpMem",{d:n(p.done)}))}</b><span>${h?"30/30":esc(T("mpLeft",{l:n(p.left),pg:Math.round(p.left*20)}))}</span></div><div class="mp-bar"><i style="width:${p.pct}%"></i>${h?"":`<em style="left:${p.pct}%">${Math.round(p.pct)}%</em>`}</div></div>`}
 function nextJuz(j,dir){return isAsc(dir)?(j>1?j-1:null):(j<30?j+1:null)}
 const blankSec=()=>({juz:null,from:null,to:null,st:"",mk:{},adj:{ruj:0,fath:0,lahn:0}});
 function recFor(sid,force){
@@ -1337,7 +1361,7 @@ function rSheet(){if(locked()){rLocked();return}
  <div class="row"><b>${esc(T("attendance"))}</b>${SESS.map(([k,l,t])=>{const done=n&&STU.every(s=>(RECS[s.id]?.att||{})[k]);return`<button class="chip${k===sess?" on":""}${done?" done":""}" data-sess="${k}"><i></i>${esc(T(l))} <small>${t}</small></button>`}).join("")}
  <span style="flex:1"></span><button class="btn pri" id="bAll">${esc(T("markAll"))} · ${esc(lab)}</button></div></section>
  <div class="stats">${(()=>{const o=secTot(STU),st=([b,k])=>`<div class="stat"><b>${b}</b><span>${esc(T(k))}</span></div>`,fr=([d,t],k)=>`<div class="stat"><b>${t?`${d}<small>/${t}</small>`:"—"}</b><span>${esc(T(k))}</span><i class="kbar"><i style="width:${t?d/t*100:0}%"></i></i></div>`;return[[`${pres}/${n}`,"sPresent"],[abs,"sAbsent"]].map(st).join("")+fr(o.les,"kLesC")+fr(o.con,"kConC")+fr(o.rev,"kRevC")+[[rp,"sRep"],[due,"sDue"],[pf.length?Math.round(pf.reduce((a,b)=>a+b)/pf.length)+"%":"—","sPerf"]].map(st).join("")})()}</div>
- <section class="card"><div class="bar"><div class="search">${'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg>'}<input id="q" value="${esc(q)}" placeholder="${esc(T("find"))}"></div>
+ <section class="card"><div class="bar"><div class="search">${'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg>'}<input id="q" value="${esc(q)}" placeholder="${esc(T("find"))}"></div>${shfChips()}
  <div class="legend"><span style="color:var(--ok)">${svg("ok")}${esc(T("cleared"))}</span><span style="color:var(--nc)">${svg("nc")}${esc(T("notCleared"))}</span><span style="color:var(--navy)">${svg("nr")}${esc(T("notRec"))}</span><span style="color:var(--rp)">${svg("rp")}${esc(T("repeat"))}</span>
 </div></div>
  <div class="scroll"><table class="sheet"><thead><tr><th class="stu">${esc(T("student"))}</th><th class="attc">${esc(T("attendance"))}<div class="meta" style="justify-content:center">${SESS.map(s=>`<span style="${s[0]===sess?"color:var(--mar);font-weight:700":""}">${esc(T(s[1]).slice(0,LANG==="ar"?6:3))}</span>`).join(" ")}</div></th>
@@ -1345,18 +1369,22 @@ function rSheet(){if(locked()){rLocked();return}
  <th class="sec pc" style="--c:var(--mar)"><div class="h"><b>${esc(T("perfNote"))}</b></div></th></tr></thead><tbody id="tb"></tbody></table></div></section>`;
  const sd=$("#sheetDate");if(sd)sd.appendChild($("#dtWrap"));
  rows()}
-function rows(){const tb=$("#tb");if(!tb)return;const list=STU.filter(s=>(s.name+" "+s.adm).toLowerCase().includes(q));
+let SHF="all";
+const shfOk=s=>SHF==="all"||(SHF==="haf"?isHafidh(s):!isHafidh(s));
+function shfChips(){const nh=STU.filter(isHafidh).length;return`<div class="shf">${[["all","shfAll",STU.length],["mem","shfMem",STU.length-nh],["haf","shfHaf",nh]].map(([k,l,c])=>`<button class="chip${SHF===k?" on":""}" data-shf="${k}">${esc(T(l))} <small>${c}</small></button>`).join("")}</div>`}
+function rows(){const tb=$("#tb");if(!tb)return;const list=STU.filter(s=>shfOk(s)&&(s.name+" "+s.adm).toLowerCase().includes(q));
  if(!STU.length){tb.innerHTML=`<tr><td colspan="6" class="empty">${esc(T("noStuDb"))}</td></tr>`;return}
  tb.innerHTML=list.map(rowHtml).join("")||`<tr><td colspan="6" class="empty">—</td></tr>`}
 function rowHtml(s){const r=RECS[s.id]||recFor(s.id),p=perf(r);
- const pos=s.syl&&s.st?(s.st.testDue?`<span class="badge due">${esc(T("testDue",{j:s.st.juz}))}</span>`:`<span class="badge">${esc(T("juz"))} ${s.st.juz}</span>`):`<button class="badge none" data-go="syl" style="border:0">${esc(T("noSyl"))}</button>`;
- return `<tr data-sid="${esc(s.id)}"><td class="stu"><div class="who"><span class="av">${esc(s.name.split(/\s+/).slice(0,2).map(w=>w[0]).join("").toUpperCase())}</span><div class="nm">${esc(s.name)}<small>${esc(s.adm)}</small>${pos}</div></div></td>
+ const pos=isHafidh(s)?`<span class="badge hz">${esc(T("hzBadge"))}</span>`:s.syl&&s.st?(s.st.testDue?`<span class="badge due">${esc(T("testDue",{j:s.st.juz}))}</span>`:`<span class="badge">${esc(T("juz"))} ${s.st.juz}</span>`):`<button class="badge none" data-go="syl" style="border:0">${esc(T("noSyl"))}</button>`;
+ return `<tr data-sid="${esc(s.id)}"><td class="stu"><div class="who"><span class="av">${esc(s.name.split(/\s+/).slice(0,2).map(w=>w[0]).join("").toUpperCase())}</span><div class="nm">${esc(s.name)}<small>${esc(s.adm)}</small>${pos}${s.syl&&s.st&&!isHafidh(s)?(p=>p?`<span class="mini" title="${esc(T("mpMem",{d:Math.round(p.done*10)/10}))}"><i style="width:${p.pct}%"></i></span><small class="minit">${Math.round(p.pct)}% · ${esc(T("mpLeft",{l:Math.round(p.left*10)/10,pg:Math.round(p.left*20)}))}</small>`:"")(memProg(s)):""}</div></div></td>
  <td class="attc"><div class="dots">${SESS.map(([k,l])=>{const a=(r.att||{})[k]||"";return`<button class="dot ${a}${k===sess?" cur":""}" data-att="${k}" data-l="${esc(T(l).slice(0,LANG==="ar"?6:3))}" aria-label="${k} ${a||"-"}">${a}</button>`}).join("")}</div></td>
  ${SECS.map(([k,en,ar,col])=>secCell(s,r,k).replace("<td ",`<td data-lab="${esc(LANG==="ar"?ar:T(en))}" style="--sc:${col}" `)).join("")}
  <td class="cell pcell" data-lab="${esc(T("perfNote"))}"><div class="perf">${perfRing(p)}<b style="font-size:22px">${p==null?"—":p+"%"}</b></div>
  <textarea class="nt" rows="1" data-note placeholder="${esc(T("addNote"))}">${esc(r.note)}</textarea></td></tr>`}
 function surOpts(j,sel,blank){return(blank?`<option value="">${esc(T("pickSurah"))}</option>`:"")+juzSurahs(j).map(x=>`<option value="${x}"${x===sel?" selected":""}>${esc(sName(x))}</option>`).join("")}
 function secCell(s,r,k){const x=r[k];
+ if((k==="les"||k==="con")&&isHafidh(s)&&!x.from)return`<td class="cell"><div class="hzcell">${svg("ok")}<span>${esc(T(k==="les"?"hzNoLes":"hzNoCon"))}</span></div></td>`;
  if(k==="les"&&x.locked)return`<td class="cell"><div class="lock">${esc(T("lockMsg",{j:x.juz}))}</div><div class="ctl"><button class="btn sm gold" data-test="${esc(s.id)}">${svg("test")}${esc(T(openExamFor(s.id)?"openTest":"startTest"))}</button></div></td>`;
  const j=x.juz||(x.from?juzOf(x.from):(s.st?.juz||30));
  const[fs,fa]=x.from?sa(x.from):[juzSurahs(j)[0],""],[ts,ta]=x.to?sa(x.to):[fs,""];const c=cnt(x);
@@ -1770,7 +1798,7 @@ function rSyl(){if(locked()){rLocked();return}const v=$("#v-syl");
  <label class="fld">${esc(T("revDaily"))}<select id="bRev">${revOpts(0.5)}</select></label>
  <button class="btn pri" id="bApply">${esc(T("applyAll"))}</button></div><p class="note">${esc(T("bulkNote"))}</p></section>
  <details class="card addst" ${STU.length?"":"open"}><summary><b>+ ${esc(T("addStu"))}</b> <span class="note">${esc(T("addStuSub"))}</span></summary>${sylRow({id:"__new",name:"",adm:""},true)}</details>
- <div class="sylist">${STU.map(s=>sylRow(s)).join("")}</div>
+ ${shfChips()}<div class="sylist">${STU.filter(shfOk).map(s=>sylRow(s)).join("")}</div>
  ${GONE.length?`<details class="card" style="padding:12px 14px;margin-top:14px"><summary><b>${esc(T("goneList"))} (${GONE.length})</b></summary><table class="grid" style="margin-top:8px"><tbody>${GONE.map(s=>`<tr><td><b>${esc(s.name)}</b> <span class="note">${esc(s.adm)}</span></td><td class="note">${esc(T("removedOn"))} ${esc(s.removedOn||"")}</td><td style="text-align:end"><button class="btn sm" data-restu="${esc(s.id)}">${esc(T("restore"))}</button></td></tr>`).join("")}</tbody></table></details>`:""}`;document.querySelectorAll("#v-syl [data-syl]").forEach(previewSyl)}
 const revOpts=sel=>REVS.map(([v,ar,en])=>`<option value="${v}"${v==sel?" selected":""}>${esc(LANG==="ar"?ar:en)}</option>`).join("");
 const pageOpts=sel=>PAGES.map(([v,ar,en])=>`<option value="${v}"${v==sel?" selected":""}>${esc(LANG==="ar"?ar:en)}</option>`).join("");
@@ -1780,16 +1808,17 @@ const surOfJuzs=js=>{const o=new Set();for(const j of js)for(const x of juzSurah
 function rangeFields(p,list,f,t,blank){const[fs,fa]=f?sa(f):[list[0],""],[ts,ta]=t?sa(t):[fs,""];
  return`<span class="rg"><span class="note">${esc(T("from"))}</span><select data-y="${p}fs" class="ar">${allSurOpts(list,f?fs:0,blank&&!f)}</select><input data-y="${p}fa" inputmode="numeric" value="${fa}">
  <span class="note">${esc(T("to"))}</span><select data-y="${p}ts" class="ar">${allSurOpts(list,t?ts:0,blank&&!t)}</select><input data-y="${p}ta" inputmode="numeric" value="${ta}"></span>`}
-function sylRow(s,isNew){const y0=s.syl||{dir:"fwd",unit:"page",amt:1,revAmt:0.5},y={...y0,unit:"page",amt:y0.unit==="page"?y0.amt:1},st=s.st||startSt(y.dir);
+function sylRow(s,isNew){const y0=s.syl||{dir:"fwd",unit:"page",amt:1,revAmt:0.5},y={...y0,unit:"page",amt:y0.unit==="page"?y0.amt:1},st=s.st||startSt(y.dir);const hz=!!(y.hafidh||st.finished);
  const stu={...s,syl:y,st},lp=planLesson(stu)||{},rp=planRev(stu)||{},sq=seq(st.juz,y.dir),pct=Math.round((st.idx||0)/sq.length*100);
  const head=isNew?`<div class="sg" style="margin-bottom:10px"><label class="fld">${esc(T("name"))} *<input data-n="name" autocomplete="off"></label><label class="fld">${esc(T("admNo"))}<input data-n="adm" placeholder="MNH 190"></label><label class="fld">${esc(T("guardian"))}<input data-n="guardian"></label><label class="fld">${esc(T("relation"))}<select data-n="rel">${["Father","Mother","Brother","Sister","Uncle","Aunt","Grandparent","Other"].map(r=>`<option>${r}</option>`).join("")}</select></label><label class="fld">${esc(T("phoneNo"))}<input data-n="phone" inputmode="tel" placeholder="07XX XXX XXX"></label></div>`
-  :`<div class="sh"><div><b>${esc(s.name)}</b> <span class="note">${esc(s.adm)}</span></div><span class="badge${s.syl?(st.testDue?" due":""):" none"}">${s.syl?(st.testDue?esc(T("testDue",{j:st.juz})):`${esc(T("juz"))} ${st.juz} · ${esc(T("progress"))} ${pct}%`):esc(T("noSyl"))}</span></div>`;
+  :`<div class="sh"><div><b>${esc(s.name)}</b> <span class="note">${esc(s.adm)}</span></div><span class="badge${s.syl?(st.testDue?" due":""):" none"}">${s.syl?(st.testDue?esc(T("testDue",{j:st.juz})):(hz?esc(T("hzBadge")):`${esc(T("juz"))} ${st.juz} · ${esc(T("progress"))} ${pct}%`)):esc(T("noSyl"))}</span></div>`;
  const done=doneOf(st,y),curS=lp.from?sa(lp.from)[0]:juzSurahs(st.juz)[0];
- return`<div class="${isNew?"":"card "}sylc" data-syl="${esc(s.id)}" data-pd="${esc(y.dir)}">${head}
+  return`<div class="${isNew?"":"card "}sylc${hz?" hz-on":""}" data-syl="${esc(s.id)}" data-pd="${esc(y.dir)}">${head}
+ <div class="hzrow"><label class="fld">${esc(T("hzStatus"))}<select data-y="hz"><option value="0"${hz?"":" selected"}>${esc(T("hzMem"))}</option><option value="1"${hz?" selected":""}>${esc(T("hzComp"))}</option></select></label>${isNew?"":`<div class="hzprog">${progBar({...s,syl:y,st},true)}</div>`}</div>
  <div class="sg"><label class="fld">${esc(T("direction"))}<select data-y="dir"><option value="fwd"${y.dir==="fwd"?" selected":""}>${esc(T("dirFwd"))}</option><option value="fwdr"${y.dir==="fwdr"?" selected":""}>${esc(T("dirFwdR"))}</option><option value="rev"${y.dir==="rev"?" selected":""}>${esc(T("dirRev"))}</option><option value="revm"${y.dir==="revm"?" selected":""}>${esc(T("dirRevM"))}</option></select></label>
  <label class="fld">${esc(T("curJuz"))}<select data-y="juz">${Array.from({length:30},(_,i)=>`<option value="${i+1}"${i+1===st.juz?" selected":""}>${esc(T("juz"))} ${i+1}</option>`).join("")}</select></label>
  <label class="fld">${esc(T("curSurah"))}<select data-y="cs" class="ar">${allSurOpts(juzSurahs(st.juz),curS)}</select></label></div>
- <div class="sblk"><h4>${esc(T("lesson"))} <span class="ar">الدرس</span></h4><div class="sg2">
+ <div class="sblk les"><h4>${esc(T("lesson"))} <span class="ar">الدرس</span></h4><div class="sg2">
  <label class="fld"><span class="flab">${esc(T("curLesson"))}<button type="button" class="btn sm" data-mpick="l">${svg("book")}${esc(T("viewMushaf"))}</button></span>${rangeFields("l",juzSurahs(st.juz),lp.from,lp.to)}</label>
  <div class="fld">${esc(T("nextLesson"))}<div class="prev" data-pv="les">—</div></div>
  <label class="fld">${esc(T("dailyPortion"))}<select data-y="amt">${pageOpts(y.amt)}</select></label></div></div>
@@ -1815,7 +1844,7 @@ function applyPick(card,k,a,b){const set=(x,v)=>{const e=card.querySelector(`[da
 /* read a syllabus card into {syl, st} without saving */
 function readSyl(card,prev){const g=k=>card.querySelector(`[data-y="${k}"]`)?.value??"",dir=g("dir"),juz=+g("juz");
  const done=[...card.querySelectorAll("[data-dj].on")].map(b=>+b.dataset.dj).filter(j=>j!==juz);
- let syl={dir,unit:"page",amt:+g("amt")||1,revAmt:+g("rev")||0.5,revDir:["fwdr","rev","revm"].includes(g("rd"))?g("rd"):"fwd"},sq=seq(juz,dir);
+ let syl={dir,hafidh:g("hz")==="1",unit:"page",amt:+g("amt")||1,revAmt:+g("rev")||0.5,revDir:["fwdr","rev","revm"].includes(g("rd"))?g("rd"):"fwd"},sq=seq(juz,dir);
  const pick=(p,j)=>{const fs=+g(p+"fs"),ts=+g(p+"ts");if(!fs)return[null,null];const jj=j??juzOf(Q.S[fs][0]);const bf=j?ayBounds(j,fs):[1,Q.S[fs][1]],bt=ts?(j?ayBounds(j,ts):[1,Q.S[ts][1]]):bf;
   const fa=Math.min(Math.max(+g(p+"fa")||bf[0],bf[0]),bf[1]),f=idOf(fs,fa);if(!ts)return[f,null];const ta=Math.min(Math.max(+g(p+"ta")||bt[1],bt[0]),bt[1]);return[f,idOf(ts,ta)]};
  const[lf,lt]=pick("l",juz);
@@ -1823,6 +1852,7 @@ function readSyl(card,prev){const g=k=>card.querySelector(`[data-y="${k}"]`)?.va
  if((dir==="rev"||dir==="fwdr")&&lf&&lt&&lt>lf&&sa(lf)[0]!==sa(lt)[0]&&sq.indexOf(lt)<sq.indexOf(lf)){const nd=dir==="rev"?"revm":"fwd";syl.dir=nd;sq=seq(juz,nd);const sel=card.querySelector('[data-y="dir"]');if(sel){sel.value=nd;card.dataset.pd=nd}}
  const ia=lf?sq.indexOf(lf):-1,ib=lt?sq.indexOf(lt):-1,idx=ia>=0?ia:0;
  const manual=!!card.querySelector(".sj")?.dataset.manual,st={juz,idx,done:manual?done:autoDone(dir,juz),doneManual:manual,testDue:prev&&prev.juz===juz?!!prev.testDue:false,rv:{pos:0}};if(ia>=0&&ib>=ia)st.ov={a:ia,b:ib};
+ if(syl.hafidh){st.done=ALLJ.slice();st.doneManual=true;st.testDue=false;delete st.ov}
  if(st.done.length){const ids=revIds(st.done,rdOf(syl)),[rf,rt]=pick("r"),ra=rf?ids.indexOf(rf):-1,rb=rt?ids.indexOf(rt):-1;if(ra>=0){st.rv={pos:ra};if(rb>=ra)st.rv.ov={a:ra,b:rb}}else if(prev&&prev.rv&&prev.rv.pos!=null&&prev.rv.pos<ids.length)st.rv={pos:prev.rv.pos}}
  return{syl,st}}
 function previewSyl(card){const s=stuById(card.dataset.syl)||{},R=readSyl(card,s.st),stu={syl:R.syl,st:clone(R.st)};
@@ -2075,6 +2105,7 @@ document.addEventListener("click",e=>{const dtr=e.target.closest("tr[data-dfilt]
  if(b.id==="ncGo"){if(ME.role!=="admin")return;const n=$("#ncN").value.trim();if(!n){toast(T("needName"));$("#ncN").focus();return}const id="c"+uid(),c={name:n,ar:$("#ncA").value.trim()||n,teacher:$("#ncT").value.trim(),teacherAr:$("#ncTa")?.value.trim()||""};CLASSES[id]=c;S.set("classes",id,c);switchCls(id);tab="syl";tabs();toast(T("clsAdded",{n}));setTimeout(()=>{const d=document.querySelector(".addst");if(d){d.open=true;d.querySelector('[data-n="name"]')?.focus()}},300);return}
  if(b.dataset.go){tab=b.dataset.go;const fromSheet=tab==="rep"&&b.closest("#v-sheet");if(fromSheet){REP.period="day";REP.anchor=date;REP.scope="class";REP.lang=LANG}tabs();if(fromSheet)buildReport();return}
  if(b.dataset.sess){sess=b.dataset.sess;rSheet();return}
+ if(b.dataset.shf){SHF=b.dataset.shf;document.querySelectorAll("[data-shf]").forEach(x=>x.classList.toggle("on",x.dataset.shf===SHF));if(tab==="syl")rSyl();else rows();return}
  if(b.id==="bAll"){for(const s of STU){const r=RECS[s.id]||recFor(s.id);RECS[s.id]=r;if(!r.att[sess]){r.att[sess]="P";autoAbsent(r);saveRec(s.id)}}rSheet();return}
  const tr=b.closest("tr[data-sid]");
  if(tr&&b.dataset.att){const sid=tr.dataset.sid,r=RECS[sid]||recFor(sid);RECS[sid]=r;const k=b.dataset.att;r.att[k]=ATT[(ATT.indexOf(r.att[k]||"")+1)%ATT.length];autoAbsent(r);sess=k;saveRec(sid);rSheet();return}
@@ -2158,7 +2189,8 @@ document.addEventListener("change",e=>{const el=e.target;
  if(tr&&el.dataset.f){editRange(tr.dataset.sid,el.closest("td[data-k]").dataset.k,el.dataset.f,el.value);return}
  const sy=el.closest("[data-syl]");
  if(sy&&el.dataset.y){const k=el.dataset.y,dir=sy.querySelector('[data-y="dir"]').value;let juz=+sy.querySelector('[data-y="juz"]').value;
-  if(k==="dir"&&isAsc(dir)===isAsc(sy.dataset.pd||"fwd")){sy.dataset.pd=dir;const f=sy.querySelector('[data-y="lfs"]'),fa=sy.querySelector('[data-y="lfa"]');if(f&&f.value)resetLessonFields(sy,dir,juz,idOf(+f.value,+fa.value||1))}
+  if(k==="hz"){const on=el.value==="1";sy.classList.toggle("hz-on",on);if(on)setDone(sy,ALLJ);else{const j=+sy.querySelector('[data-y="juz"]').value;setDone(sy,autoDone(dir,j))}}
+  else if(k==="dir"&&isAsc(dir)===isAsc(sy.dataset.pd||"fwd")){sy.dataset.pd=dir;const f=sy.querySelector('[data-y="lfs"]'),fa=sy.querySelector('[data-y="lfa"]');if(f&&f.value)resetLessonFields(sy,dir,juz,idOf(+f.value,+fa.value||1))}
   else if(k==="dir"){sy.dataset.pd=dir;juz=isAsc(dir)?30:1;sy.querySelector('[data-y="juz"]').value=juz;resetLessonFields(sy,dir,juz);setDone(sy,autoDone(dir,juz))}
   else if(k==="juz"){resetLessonFields(sy,dir,juz,seq(juz,dir)[0]);setDone(sy,autoDone(dir,juz))}
   else if(k==="cs"){resetLessonFields(sy,dir,juz,idOf(+el.value,ayBounds(juz,+el.value)[0]))}
