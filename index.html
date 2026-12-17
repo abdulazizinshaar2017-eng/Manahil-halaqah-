@@ -758,6 +758,7 @@ html,body,main{background:#fff}
 .sylc.hz-on .hzrow{background:linear-gradient(90deg,#e9f7ef,#fbfffc);border-color:#9fd3b4}
 .sylc:not(.hz-on):not(.addst .sylc){box-shadow:inset 4px 0 0 #3d78d1}
 .hzcell{color:#1f7a4a;background:#f1faf4;border-color:#9fd3b4}
+#boot img.bootcalli{width:min(330px,72vw);height:auto;border-radius:0;box-shadow:none;margin-top:10px;filter:brightness(0) invert(1) sepia(1) saturate(2.6) hue-rotate(358deg) brightness(.95) drop-shadow(0 2px 8px rgba(0,0,0,.35))}
 
 #gate{position:fixed;inset:0;z-index:9999;overflow:auto;background:#f6f1e7;font-family:Figtree,Amiri,system-ui,sans-serif;color:#2a1d17}
 #gate.hide{display:none}
@@ -1172,7 +1173,7 @@ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const AD="٠١٢٣٤٥٦٧٨٩";const arD=n=>String(n).replace(/\d/g,d=>AD[d]);
 let LANG=(()=>{try{return localStorage.getItem("mnh-lang")||"en"}catch(e){return"en"}})();
 const T=(k,v={},lang=LANG)=>{const e=I18N[k];let s=e?e[lang==="ar"?1:0]:k;for(const x in v)s=s.split("{"+x+"}").join(v[x]);return s};
-const bootShow=()=>{let d=document.getElementById("boot");if(d&&d.dataset.f)return;if(!d){d=document.createElement("div");d.id="boot";(document.body||document.documentElement).appendChild(d)}d.dataset.f=1;d.innerHTML=`<div class="bootin"><img alt="" src="${typeof IMG!=="undefined"?IMG.crest:""}"><div class="bootcal">مركز المناهل التعليمي</div><b>MANAHIL EDUCATION CENTRE</b><div class="bspin"></div><p>${LANG==="ar"?"جارٍ التحميل…":"Loading…"}</p></div>`};
+const bootShow=()=>{let d=document.getElementById("boot");if(d&&d.dataset.f)return;if(!d){d=document.createElement("div");d.id="boot";(document.body||document.documentElement).appendChild(d)}d.dataset.f=1;d.innerHTML=`<div class="bootin"><img alt="" src="${typeof IMG!=="undefined"?IMG.crest:""}">${typeof IMG!=="undefined"&&IMG.calli?`<img class="bootcalli" alt="مركز المناهل التعليمي" src="${IMG.calli}">`:`<div class="bootcal">مركز المناهل التعليمي</div>`}<b>MANAHIL EDUCATION CENTRE</b><div class="bspin"></div><p>${LANG==="ar"?"جارٍ التحميل…":"Loading…"}</p></div>`};
 const bootDone=()=>{const b=document.getElementById("boot");if(b){b.classList.add("out");setTimeout(()=>b.remove(),350)}};
 const ICON={shield:'<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>',star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.5c2.6 0 4.4 1.5 5 4.5"/>',clip:'<path d="M9 3h6v3H9z"/><path d="M6 5h12v16H6z"/><path d="M9 12l2 2 4-4"/>',check:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',sheetI:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M10 4v16"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',nr:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',nc:'<path d="M7 7l10 10M17 7L7 17"/>',rp:'<path d="M4 12a8 8 0 108-8H8M8 1v4h4" transform="translate(0 1)"/>',
  book:'<path d="M12 6c-2-1.5-5-2-8-1.5v14c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-14c-3-.5-6 0-8 1.5zM12 6v14"/>',pdf:'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
