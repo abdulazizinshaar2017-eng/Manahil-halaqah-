@@ -1370,23 +1370,25 @@ function perfRing(p){const r=18,C=2*Math.PI*r,f=(p||0)/100,col=p==null?"var(--li
 function secTot(stus){const n=stus.length,o={les:[0,n],con:[0,n],rev:[0,n]};for(const s of stus){const r=RECS[s.id];if(!r)continue;for(const k in o)if(r[k]?.st==="ok")o[k][0]++}return o}
 const kpiFrac=([d,t],lab)=>`<div class="kpi"><b>${t?`${d}<small>/${t}</small>`:"—"}</b><span>${esc(lab)}</span><i class="kbar"><i style="width:${t?d/t*100:0}%"></i></i></div>`;
 function counts(){const o={};for(const[k]of SECS){let d=0,t=0;for(const s of STU){const x=(RECS[s.id]||recFor(s.id))[k];if(x.from||x.st){t++;if(x.st==="ok")d++}}o[k]=[d,t]}return o}
+const noRev=()=>dowOf(date)===4;
+const SECX=()=>noRev()?SECS.filter(x=>x[0]!=="rev"):SECS;
 function rSheet(){if(locked()){rLocked();return}
  $("#park").appendChild($("#dtWrap"));const v=$("#v-sheet"),c=counts(),n=STU.length,lab=sessLab(sess);
  const pend=STU.filter(s=>!(RECS[s.id]?.att||{})[sess]).length;
  const pres=STU.filter(s=>["P","L"].includes((RECS[s.id]?.att||{})[sess])).length,abs=STU.filter(s=>(RECS[s.id]?.att||{})[sess]==="A").length;
- let rp=0,pf=[];for(const s of STU){const r=RECS[s.id];if(!r)continue;for(const[k]of SECS)if(["rp","nc","nr"].includes(r[k].st))rp++;const p=perf(r);if(p!=null)pf.push(p)}
+ let rp=0,pf=[];for(const s of STU){const r=RECS[s.id];if(!r)continue;for(const[k]of SECX())if(["rp","nc","nr"].includes(r[k].st))rp++;const p=perf(r);if(p!=null)pf.push(p)}
  const due=STU.filter(s=>s.st?.testDue).length;
  v.innerHTML=`<div class="top"><div><h1>${esc(T("sheetTitle"))}</h1><div class="sub">${esc(LANG==="ar"?C().ar:C().name)} · ${esc(fmtDate(date))}</div></div>
  <div class="acts"><span id="sheetDate"></span><button class="btn" id="clPdf">${svg("pdf")}${esc(T("classPdf"))}</button><button class="btn" data-go="rep">${svg("pdf")}${esc(T("pDay"))} PDF</button></div></div>
  ${!SESS.length?`<section class="att off"><div class="warn">${esc(T("friOff"))}</div></section>`:`<section class="att"><div class="warn">${esc(pend?T("attWarn",{s:lab,n:pend,t:n}):T("attDone",{s:lab,t:n}))}</div>
  <div class="row"><b>${esc(T("attendance"))}</b>${SESS.map(([k,l,t])=>{const done=n&&STU.every(s=>(RECS[s.id]?.att||{})[k]);return`<button class="chip${k===sess?" on":""}${done?" done":""}" data-sess="${k}"><i></i>${esc(T(l))} <small>${t}</small></button>`}).join("")}
  <span style="flex:1"></span><button class="btn pri" id="bAll">${esc(T("markAll"))} · ${esc(lab)}</button></div></section>`}
- <div class="stats">${(()=>{const o=secTot(STU),st=([b,k])=>`<div class="stat"><b>${b}</b><span>${esc(T(k))}</span></div>`,fr=([d,t],k)=>`<div class="stat"><b>${t?`${d}<small>/${t}</small>`:"—"}</b><span>${esc(T(k))}</span><i class="kbar"><i style="width:${t?d/t*100:0}%"></i></i></div>`;return[[`${pres}/${n}`,"sPresent"],[abs,"sAbsent"]].map(st).join("")+fr(o.les,"kLesC")+fr(o.con,"kConC")+fr(o.rev,"kRevC")+[[rp,"sRep"],[due,"sDue"],[pf.length?Math.round(pf.reduce((a,b)=>a+b)/pf.length)+"%":"—","sPerf"]].map(st).join("")})()}</div>
+ <div class="stats">${(()=>{const o=secTot(STU),st=([b,k])=>`<div class="stat"><b>${b}</b><span>${esc(T(k))}</span></div>`,fr=([d,t],k)=>`<div class="stat"><b>${t?`${d}<small>/${t}</small>`:"—"}</b><span>${esc(T(k))}</span><i class="kbar"><i style="width:${t?d/t*100:0}%"></i></i></div>`;return[[`${pres}/${n}`,"sPresent"],[abs,"sAbsent"]].map(st).join("")+fr(o.les,"kLesC")+fr(o.con,"kConC")+(noRev()?"":fr(o.rev,"kRevC"))+[[rp,"sRep"],[due,"sDue"],[pf.length?Math.round(pf.reduce((a,b)=>a+b)/pf.length)+"%":"—","sPerf"]].map(st).join("")})()}</div>
  <section class="card"><div class="bar"><div class="search">${'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg>'}<input id="q" value="${esc(q)}" placeholder="${esc(T("find"))}"></div>${shfChips()}
  <div class="legend"><span style="color:var(--ok)">${svg("ok")}${esc(T("cleared"))}</span><span style="color:var(--nc)">${svg("nc")}${esc(T("notCleared"))}</span><span style="color:var(--navy)">${svg("nr")}${esc(T("notRec"))}</span><span style="color:var(--rp)">${svg("rp")}${esc(T("repeat"))}</span>
 </div></div>
  <div class="scroll"><table class="sheet"><thead><tr><th class="stu">${esc(T("student"))}</th><th class="attc">${esc(T("attendance"))}<div class="meta" style="justify-content:center">${SESS.map(s=>`<span style="${s[0]===sess?"color:var(--mar);font-weight:700":""}">${esc(T(s[1]).slice(0,LANG==="ar"?6:3))}</span>`).join(" ")}</div></th>
- ${SECS.map(([k,en,ar,col])=>`<th class="sec" style="--c:${col}"><div class="h"><b>${esc(T(en))}</b>${LANG==="ar"?"":`<span class="ar">${ar}</span>`}</div><div class="s"><span>${esc(T("from"))} · ${esc(T("to"))}</span>${ring(c[k][0],c[k][1],k==="rev")}</div></th>`).join("")}
+ ${SECX().map(([k,en,ar,col])=>`<th class="sec" style="--c:${col}"><div class="h"><b>${esc(T(en))}</b>${LANG==="ar"?"":`<span class="ar">${ar}</span>`}</div><div class="s"><span>${esc(T("from"))} · ${esc(T("to"))}</span>${ring(c[k][0],c[k][1],k==="rev")}</div></th>`).join("")}
  <th class="sec pc" style="--c:var(--mar)"><div class="h"><b>${esc(T("perfNote"))}</b></div></th></tr></thead><tbody id="tb"></tbody></table></div></section>`;
  const sd=$("#sheetDate");if(sd)sd.appendChild($("#dtWrap"));
  rows()}
@@ -1400,7 +1402,7 @@ function rowHtml(s){const r=RECS[s.id]||recFor(s.id),p=perf(r);
  const pos=isHafidh(s)?`<span class="badge hz">${esc(T("hzBadge"))}</span>`:s.syl&&s.st?(s.st.testDue?`<span class="badge due">${esc(T("testDue",{j:s.st.juz}))}</span>`+`<span class="badge memf">${esc(T("memBadge"))}</span>`:`<span class="badge memf">${esc(T("memBadge"))} · ${esc(T("juz"))} ${s.st.juz}</span>`):`<button class="badge none" data-go="syl" style="border:0">${esc(T("noSyl"))}</button>`;
  return `<tr data-sid="${esc(s.id)}"><td class="stu"><div class="who"><span class="av">${esc(s.name.split(/\s+/).slice(0,2).map(w=>w[0]).join("").toUpperCase())}</span><div class="nm">${esc(s.name)}<small>${esc(s.adm)}</small>${pos}${s.syl&&s.st&&!isHafidh(s)?(p=>p?`<span class="mini" title="${esc(T("mpMem",{d:Math.round(p.done*10)/10}))}"><i style="width:${p.pct}%"></i></span><small class="minit">${Math.round(p.pct)}% · ${esc(T("mpLeft",{l:Math.round(p.left*10)/10,pg:Math.round(p.left*20)}))}</small>`:"")(memProg(s)):""}${s.syl&&s.st?revBar(s,true):""}</div></div></td>
  <td class="attc"><div class="dots">${SESS.map(([k,l])=>{const a=(r.att||{})[k]||"";return`<button class="dot ${a}${k===sess?" cur":""}" data-att="${k}" data-sl="${esc(T(l).slice(0,LANG==="ar"?6:3))}" aria-label="${k} ${a||"-"}">${a}</button>`}).join("")}</div></td>
- ${SECS.map(([k,en,ar,col])=>secCell(s,r,k).replace("<td ",`<td data-lab="${esc(LANG==="ar"?ar:T(en))}" style="--sc:${col}" `)).join("")}
+ ${SECX().map(([k,en,ar,col])=>secCell(s,r,k).replace("<td ",`<td data-lab="${esc(LANG==="ar"?ar:T(en))}" style="--sc:${col}" `)).join("")}
  <td class="cell pcell" data-lab="${esc(T("perfNote"))}"><div class="perf">${perfRing(p)}<b style="font-size:22px">${p==null?"—":p+"%"}</b></div>
  <textarea class="nt" rows="1" data-note placeholder="${esc(T("addNote"))}">${esc(r.note)}</textarea></td></tr>`}
 function surOpts(j,sel,blank){return(blank?`<option value="">${esc(T("pickSurah"))}</option>`:"")+juzSurahs(j).map(x=>`<option value="${x}"${x===sel?" selected":""}>${esc(sName(x))}</option>`).join("")}
