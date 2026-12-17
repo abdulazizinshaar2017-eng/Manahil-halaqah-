@@ -760,6 +760,15 @@ html,body,main{background:#fff}
 .hzcell{color:#1f7a4a;background:#f1faf4;border-color:#9fd3b4}
 #boot img.bootcalli{width:min(330px,72vw);height:auto;border-radius:0;box-shadow:none;margin-top:10px;filter:brightness(0) invert(1) sepia(1) saturate(2.6) hue-rotate(358deg) brightness(.95) drop-shadow(0 2px 8px rgba(0,0,0,.35))}
 
+.dayfoot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px;margin-top:14px;border:1.5px solid #9fd3b4;background:#f4fbf6}
+.dayfoot .dfm{flex:1 1 300px;font-size:14px;color:#3b2a1d}.dayfoot .dfm.ok{color:#1f7a4a;font-weight:700;font-size:16px}
+.dayfoot .btn.big{font-size:17px;padding:12px 22px;background:#1f7a4a;border-color:#1f7a4a}
+.daysec{padding:14px;margin-top:14px}.daysec .dh{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin-bottom:8px}.daysec h2{margin:0}
+table.days{width:100%;font-size:14px}table.days td,table.days th{padding:8px;text-align:start;vertical-align:middle}table.days tr.cur td{background:#fff8e6}
+table.days .badge{margin-inline-start:6px}.badge.ok{background:#e5f5ec;color:#1f7a4a;border:1px solid #9fd3b4}
+@media(max-width:760px){.daysec{overflow-x:auto}table.days{min-width:720px}}
+.lock.hold{background:#fff4e5;border-color:#f0c27a;color:#8a4b0c}
+
 #gate{position:fixed;inset:0;z-index:9999;overflow:auto;background:#f6f1e7;font-family:Figtree,Amiri,system-ui,sans-serif;color:#2a1d17}
 #gate.hide{display:none}
 #gate[dir=rtl],#gate[dir=rtl] *{font-family:Amiri,Figtree,serif}
@@ -870,7 +879,7 @@ const I18N = {
   cls:["Class","الحلقة"], date:["Date","التاريخ"],
   tSheet:["Daily sheet","السجل اليومي"], tSyl:["Syllabus","المنهج"], tTest:["Juz tests","اختبارات الأجزاء"], tRep:["Reports","التقارير"], tSet:["Settings","الإعدادات"],
   sheetTitle:["Class monitoring sheet","سجل متابعة الحلقة"], teacher:["Teacher","المعلم"],
-  attendance:["Attendance","الحضور"], morning:["Morning","الصباح"], afternoon:["Afternoon","الظهيرة"], evening:["Evening","المساء"], midMorning:["Mid-morning","الضحى"], friOff:["Friday — day off for the Quran halaqat. No attendance today.","الجمعة — يوم عطلة للحلقات، لا يُسجَّل الحضور اليوم."],
+  attendance:["Attendance","الحضور"], morning:["Morning","الصباح"], afternoon:["Afternoon","الظهيرة"], evening:["Evening","المساء"], midMorning:["Mid-morning","الضحى"], holdMsg:["Revision of {d} is not completed — no new lesson until it is cleared.","مراجعة يوم {d} لم تكتمل — لا درس جديد حتى تُجاز."], holdGive:["Give the new lesson anyway","أعطِ الدرس الجديد على أي حال"], dayDoneBtn:["Done — close today's sheet","تم — إغلاق سجل اليوم"], dayFootP:["When the halaqa is finished, tap Done. Today's sheet is saved in the daily records, and tomorrow starts with every unfinished, rejected or repeat lesson carried over.","عند انتهاء الحلقة اضغط «تم». يُحفظ سجل اليوم في السجلات اليومية، ويبدأ الغد بترحيل كل درس لم يكتمل أو رُدّ أو يُعاد."], dayClosed:["Today's sheet is closed and saved in the daily records","أُغلق سجل اليوم وحُفظ في السجلات اليومية"], dayClosedBy:["Closed by {n} at {t}","أُغلق بواسطة {n} الساعة {t}"], dayReopen:["Reopen","إعادة فتح"], dayReopenQ:["Reopen this day's sheet?","إعادة فتح سجل هذا اليوم؟"], dayDoneQ:["{a} students have no attendance and {u} have unmarked lessons. Close the day anyway? Unmarked work carries to the next day.","{a} طالب بلا حضور و{u} بلا تقييم للدروس. إغلاق اليوم على أي حال؟ ما لم يُقيَّم يُرحَّل إلى اليوم التالي."], daysT:["Daily records","السجلات اليومية"], daysSub:["Each closed day of this halaqa — tap View to open that day's sheet","كل يوم مُغلق لهذه الحلقة — اضغط «عرض» لفتح سجل ذلك اليوم"], daysNone:["No closed days yet. Tap Done at the end of the sheet to save the first one.","لا توجد أيام مغلقة بعد. اضغط «تم» في آخر السجل لحفظ أول يوم."], dayDoneB:["Done","تم"], dayOpenB:["Reopened","أُعيد فتحه"], dayBy:["Closed by","أغلقه"], dayView:["View","عرض"], newDay:["A new day has started — unfinished lessons were carried over","بدأ يوم جديد — رُحِّلت الدروس غير المكتملة"], friOff:["Friday — day off for the Quran halaqat. No attendance today.","الجمعة — يوم عطلة للحلقات، لا يُسجَّل الحضور اليوم."],
   markAll:["Mark all present","تحضير الجميع"],
   attWarn:["Take the {s} attendance before recording lessons — {n} of {t} not marked.","سجّل حضور {s} قبل تسميع الدروس — {n} من {t} لم يُسجَّلوا."],
   attDone:["{s} attendance complete for all {t} students.","اكتمل حضور {s} لجميع الطلاب ({t})."],
@@ -1317,7 +1326,10 @@ function recFor(sid,force){
  if(lp&&!lp.locked)Object.assign(r.les,{juz:lp.juz,from:lp.from,to:lp.to,auto:1});else if(lp&&lp.locked)Object.assign(r.les,{juz:lp.juz,locked:1});
  const cp=stu&&planConn(stu,lp);if(cp&&!cp.empty)Object.assign(r.con,{juz:cp.juz,from:cp.from,to:cp.to,auto:1});else if(cp)r.con.empty=1;
  const rp=stu&&planRev(stu);if(rp&&!rp.empty)Object.assign(r.rev,{juz:rp.juz,from:rp.from,to:rp.to,auto:1});else if(rp)r.rev.empty=1;
- const p=PREVBY[sid];if(p&&!(r.les.locked))for(const k of["les","con","rev"]){const q=p[k];if(q&&q.from&&["nc","nr","rp"].includes(q.st))r[k]={...blankSec(),juz:q.juz,from:q.from,to:q.to,auto:q.auto||0,carried:p.date}}
+ const p=PREVBY[sid];if(p&&!(r.les.locked)){for(const k of["les","con","rev"]){const q=p[k];if(q&&q.from&&(["nc","nr","rp"].includes(q.st)||(!q.st&&q.carried)))r[k]={...blankSec(),juz:q.juz,from:q.from,to:q.to,auto:q.auto||0,carried:q.carried&&!q.st?q.carried:p.date}}
+  /* no new lesson while the last day's revision is not completed */
+  const pr=p.rev,pres=Object.values(p.att||{}).some(a=>a==="P"||a==="L"),revBad=pr&&pr.from&&(["nc","nr","rp"].includes(pr.st)||(!pr.st&&(pr.carried||(dowOf(p.date)!==4&&pres))));
+  if(revBad&&!r.les.carried&&r.les.from&&!(p.les&&p.les.from&&p.les.st!=="ok"))r.les={...blankSec(),juz:r.les.juz,hold:pr.carried&&!pr.st?pr.carried:p.date,held:{from:r.les.from,to:r.les.to}}}
  return r}
 let PREVBY={},unPrev=null;
 /* absent (or excused) for every session marked today: sections become "not received" and carry to the next day */
@@ -1332,7 +1344,7 @@ const secIds=(x,dir)=>{if(!x||!x.from||!x.to)return[];if(x.juz){const sq=seq(x.j
 let saveT={};
 function saveRec(sid,now){const r=RECS[sid]||recFor(sid);RECS[sid]=r;delete r._v;r.perf=perf(r);clearTimeout(saveT[sid]);
  const go=()=>{delete saveT[sid];return S.set("rec",date+"_"+sid,r)};if(now)go();else saveT[sid]=setTimeout(go,500)}
-const untouched=x=>!x||(!x.st&&(x.auto||!x.from)&&!Object.keys(x.mk||{}).length);
+const untouched=x=>!x||(!x.ovr&&!x.st&&(x.auto||!x.from)&&!Object.keys(x.mk||{}).length);
 function refreshPlan(sid){const r=RECS[sid];if(!r)return;const fresh=recFor(sid,true);let ch=false;for(const k of["les","con","rev"])if(untouched(r[k])){r[k]=fresh[k];ch=true}if(ch)saveRec(sid,true)}
 function saveStu(stu){const b=clone(stu);delete b.id;return S.set("students",stu.id,b)}
 
@@ -1371,6 +1383,20 @@ function secTot(stus){const n=stus.length,o={les:[0,n],con:[0,n],rev:[0,n]};for(
 const kpiFrac=([d,t],lab)=>`<div class="kpi"><b>${t?`${d}<small>/${t}</small>`:"—"}</b><span>${esc(lab)}</span><i class="kbar"><i style="width:${t?d/t*100:0}%"></i></i></div>`;
 function counts(){const o={};for(const[k]of SECS){let d=0,t=0;for(const s of STU){const x=(RECS[s.id]||recFor(s.id))[k];if(x.from||x.st){t++;if(x.st==="ok")d++}}o[k]=[d,t]}return o}
 const noRev=()=>dowOf(date)===4;
+const DAYSID=()=>"__day_"+CUR,DAYID=()=>"day_"+CUR+"_"+date,DAY=()=>RECS[DAYSID()];
+function dayStats(){const n=STU.length,o=secTot(STU),pf=[],att={};for(const [k] of SESS)att[k]=[STU.filter(s=>["P","L"].includes((RECS[s.id]?.att||{})[k])).length,STU.filter(s=>(RECS[s.id]?.att||{})[k]==="A").length];
+ let rp=0;for(const s of STU){const r=RECS[s.id];if(!r)continue;for(const[k]of SECX())if(["rp","nc","nr"].includes(r[k]?.st))rp++;const p=perf(r);if(p!=null)pf.push(p)}
+ return{n,att,les:o.les,con:o.con,rev:noRev()?null:o.rev,rp,perf:pf.length?Math.round(pf.reduce((a,b)=>a+b)/pf.length):null}}
+function dayClose(){const st=dayStats(),pend=STU.filter(s=>SESS.length&&!(RECS[s.id]?.att||{})[SESS[0][0]]).length,un=STU.filter(s=>{const r=RECS[s.id]||recFor(s.id);return SECX().some(([k])=>r[k]&&r[k].from&&!r[k].st)}).length;
+ if((pend||un)&&!confirm(T("dayDoneQ",{a:pend,u:un})))return;
+ const d={sid:DAYSID(),cls:CUR,date,kind:"day",done:true,by:ME.name||ME.email||"",at:new Date().toISOString(),stats:st};RECS[DAYSID()]=d;S.set("rec",DAYID(),d);toast(T("dayClosed"));if(DAYS.cls===CUR)DAYS.list=[d,...DAYS.list.filter(x=>x.date!==date)].sort((a,b)=>a.date<b.date?1:-1);rSheet()}
+let DAYS={cls:null,list:[],busy:false};
+async function loadDays(force){if(DAYS.busy||(!force&&DAYS.cls===CUR))return;DAYS.busy=true;try{DAYS.list=(await S.list("rec",[["sid","==",DAYSID()],["cls","==",CUR]])).filter(d=>d.kind==="day").sort((a,b)=>a.date<b.date?1:-1);DAYS.cls=CUR}catch(e){console.error(e)}DAYS.busy=false;const el=$("#daysBox");if(el)el.innerHTML=daysHtml()}
+function daysHtml(){const L=DAYS.list.slice(0,40);if(DAYS.cls!==CUR)return`<p class="note">${esc(T("bkWork"))}</p>`;if(!L.length)return`<p class="note">${esc(T("daysNone"))}</p>`;
+ const fr=x=>x?`${x[0]}/${x[1]}`:"—";
+ return`<table class="grid days"><thead><tr><th>${esc(T("date"))}</th><th>${esc(T("attendance"))}</th><th>${esc(T("lesson"))}</th><th>${esc(T("connection"))}</th><th>${esc(T("revision"))}</th><th>${esc(T("sRep"))}</th><th>${esc(T("sPerf"))}</th><th>${esc(T("dayBy"))}</th><th></th></tr></thead><tbody>${L.map(d=>{const s=d.stats||{},a=Object.values(s.att||{})[0];return`<tr${d.date===date?' class="cur"':""}><td><b>${esc(fmtDate(d.date,LANG,{weekday:"short",day:"numeric",month:"short"}))}</b>${d.done?`<span class="badge ok">✓ ${esc(T("dayDoneB"))}</span>`:`<span class="badge due">${esc(T("dayOpenB"))}</span>`}</td><td>${a?`${a[0]}/${s.n}`:"—"}</td><td>${fr(s.les)}</td><td>${fr(s.con)}</td><td>${s.rev?fr(s.rev):"—"}</td><td>${s.rp??"—"}</td><td>${s.perf==null?"—":s.perf+"%"}</td><td class="note">${esc(d.by||"")}${d.at?" · "+esc(new Date(d.at).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})):""}</td><td><button class="btn sm" data-openday="${esc(d.date)}">${esc(T("dayView"))}</button></td></tr>`}).join("")}</tbody></table>`}
+function dayFoot(){const d=DAY();return`<section class="card dayfoot">${d&&d.done?`<div class="dfm ok">✓ ${esc(T("dayClosedBy",{n:d.by||"",t:new Date(d.at).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}))}</div><button class="btn" id="dayOpen">${esc(T("dayReopen"))}</button>`:`<div class="dfm">${esc(T("dayFootP"))}</div><button class="btn pri big" id="dayDone">✓ ${esc(T("dayDoneBtn"))}</button>`}</section>
+ <section class="card daysec"><div class="dh"><h2>${esc(T("daysT"))}</h2><span class="note">${esc(T("daysSub"))}</span></div><div id="daysBox">${daysHtml()}</div></section>`}
 const SECX=()=>noRev()?SECS.filter(x=>x[0]!=="rev"):SECS;
 function rSheet(){if(locked()){rLocked();return}
  $("#park").appendChild($("#dtWrap"));const v=$("#v-sheet"),c=counts(),n=STU.length,lab=sessLab(sess);
@@ -1389,9 +1415,9 @@ function rSheet(){if(locked()){rLocked();return}
 </div></div>
  <div class="scroll"><table class="sheet"><thead><tr><th class="stu">${esc(T("student"))}</th><th class="attc">${esc(T("attendance"))}<div class="meta" style="justify-content:center">${SESS.map(s=>`<span style="${s[0]===sess?"color:var(--mar);font-weight:700":""}">${esc(T(s[1]).slice(0,LANG==="ar"?6:3))}</span>`).join(" ")}</div></th>
  ${SECX().map(([k,en,ar,col])=>`<th class="sec" style="--c:${col}"><div class="h"><b>${esc(T(en))}</b>${LANG==="ar"?"":`<span class="ar">${ar}</span>`}</div><div class="s"><span>${esc(T("from"))} · ${esc(T("to"))}</span>${ring(c[k][0],c[k][1],k==="rev")}</div></th>`).join("")}
- <th class="sec pc" style="--c:var(--mar)"><div class="h"><b>${esc(T("perfNote"))}</b></div></th></tr></thead><tbody id="tb"></tbody></table></div></section>`;
+ <th class="sec pc" style="--c:var(--mar)"><div class="h"><b>${esc(T("perfNote"))}</b></div></th></tr></thead><tbody id="tb"></tbody></table></div></section>${dayFoot()}`;
  const sd=$("#sheetDate");if(sd)sd.appendChild($("#dtWrap"));
- rows()}
+ rows();loadDays()}
 let SHF="all";
 const shfOk=s=>SHF==="all"||(SHF==="haf"?isHafidh(s):!isHafidh(s));
 function shfChips(){const nh=STU.filter(isHafidh).length;return`<div class="shf">${[["all","shfAll",STU.length],["mem","shfMem",STU.length-nh],["haf","shfHaf",nh]].map(([k,l,c])=>`<button class="chip${SHF===k?" on":""}" data-shf="${k}">${esc(T(l))} <small>${c}</small></button>`).join("")}</div>`}
@@ -1407,6 +1433,7 @@ function rowHtml(s){const r=RECS[s.id]||recFor(s.id),p=perf(r);
  <textarea class="nt" rows="1" data-note placeholder="${esc(T("addNote"))}">${esc(r.note)}</textarea></td></tr>`}
 function surOpts(j,sel,blank){return(blank?`<option value="">${esc(T("pickSurah"))}</option>`:"")+juzSurahs(j).map(x=>`<option value="${x}"${x===sel?" selected":""}>${esc(sName(x))}</option>`).join("")}
 function secCell(s,r,k){const x=r[k];
+ if(k==="les"&&x.hold&&!x.from)return`<td class="cell"><div class="lock hold">${esc(T("holdMsg",{d:fmtDate(x.hold,LANG,{weekday:"short",day:"numeric",month:"short"})}))}</div><div class="ctl"><button class="btn sm" data-unhold="${esc(s.id)}">${esc(T("holdGive"))}</button></div></td>`;
  if((k==="les"||k==="con")&&isHafidh(s)&&!x.from)return`<td class="cell"><div class="hzcell">${svg("ok")}<span>${esc(T(k==="les"?"hzNoLes":"hzNoCon"))}</span></div></td>`;
  if(k==="les"&&x.locked)return`<td class="cell"><div class="lock">${esc(T("lockMsg",{j:x.juz}))}</div><div class="ctl"><button class="btn sm gold" data-test="${esc(s.id)}">${svg("test")}${esc(T(openExamFor(s.id)?"openTest":"startTest"))}</button></div></td>`;
  const j=x.juz||(x.from?juzOf(x.from):(s.st?.juz||30));
@@ -2130,6 +2157,10 @@ document.addEventListener("click",e=>{const dtr=e.target.closest("tr[data-dfilt]
  if(b.dataset.go){tab=b.dataset.go;const fromSheet=tab==="rep"&&b.closest("#v-sheet");if(fromSheet){REP.period="day";REP.anchor=date;REP.scope="class";REP.lang=LANG}tabs();if(fromSheet)buildReport();return}
  if(b.dataset.sess){sess=b.dataset.sess;rSheet();return}
  if(b.dataset.shf){SHF=b.dataset.shf;document.querySelectorAll("[data-shf]").forEach(x=>x.classList.toggle("on",x.dataset.shf===SHF));if(tab==="syl")rSyl();else rows();return}
+ if(b.dataset.unhold){const sid=b.dataset.unhold,r=RECS[sid]||recFor(sid);RECS[sid]=r;const h=r.les.held;if(h)r.les={...blankSec(),juz:r.les.juz,from:h.from,to:h.to,auto:1,ovr:1};saveRec(sid,true);rowUpdate(sid);return}
+ if(b.id==="dayDone"){dayClose();return}
+ if(b.id==="dayOpen"){const d=DAY();if(d&&confirm(T("dayReopenQ"))){d.done=false;d.reopened=new Date().toISOString();S.set("rec",DAYID(),d);DAYS.list=DAYS.list.map(x=>x.date===date?d:x);rSheet()}return}
+ if(b.dataset.openday){date=b.dataset.openday;const e=$("#dt");if(e)e.value=date;subRecs();tab="sheet";tabs();scrollTo(0,0);return}
  if(b.id==="bAll"){for(const s of STU){const r=RECS[s.id]||recFor(s.id);RECS[s.id]=r;if(!r.att[sess]){r.att[sess]="P";autoAbsent(r);saveRec(s.id)}}rSheet();return}
  const tr=b.closest("tr[data-sid]");
  if(tr&&b.dataset.att){const sid=tr.dataset.sid,r=RECS[sid]||recFor(sid);RECS[sid]=r;const k=b.dataset.att;r.att[k]=ATT[(ATT.indexOf(r.att[k]||"")+1)%ATT.length];autoAbsent(r);sess=k;saveRec(sid);rSheet();return}
@@ -2560,6 +2591,10 @@ document.addEventListener("click",async e=>{const b=e.target.closest("button");i
 /* ================= boot ================= */
 try{document.documentElement.style.setProperty("--wm",`url("${IMG.crest}")`)}catch(e){}
 $("#dt").value=date;applyLang();navCls();tabs();
+/* a new day starts by itself: when the date changes while the system is open, the sheet moves to the new day and carries over unfinished work */
+let LASTDAY=todayStr();
+function dayTick(){const t=todayStr();if(t===LASTDAY)return;const was=LASTDAY;LASTDAY=t;if(date===was){date=t;const e=$("#dt");if(e)e.value=t;subRecs();render();toast(T("newDay"))}}
+setInterval(dayTick,60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)dayTick()});
 function subRecs(){if(unPrev)unPrev();PREVBY={};unPrev=S.sub("rec",[["date",">=",dAdd(date,-14)],["date","<",date]],list=>{const by={};for(const r of list){if(r.date>=date)continue;if(!by[r.sid]||by[r.sid].date<r.date)by[r.sid]=r}PREVBY=by;if(tab==="sheet"&&!MUS){const ae=document.activeElement;if(!(ae&&ae.closest("#v-sheet")&&ae.matches("input,textarea,select")))rSheet()}});
  if(unRec)unRec();RECS={};unRec=S.sub("rec",[["date","==",date]],list=>{const fresh={};for(const r of list)if(r.date===date)fresh[r.sid]=r;
  for(const sid in RECS)if(saveT[sid]&&RECS[sid])fresh[sid]=RECS[sid];RECS=fresh;if(tab==="dash"&&!EXO)rDash();if(tab==="home"&&!EXO)rHome();const ae=document.activeElement;if(tab==="sheet"&&!MUS&&!(ae&&ae.closest("#v-sheet")&&ae.matches("input,textarea,select")))rSheet()})}
