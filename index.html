@@ -1308,7 +1308,7 @@ const rdOf=y=>y&&["fwdr","rev","revm"].includes(y.revDir)?y.revDir:"fwd";
 const revK=y=>Math.max(1,Math.round((y&&y.revAmt||0.5)*8));
 function planRev(stu){const y=stu.syl,st=stu.st;if(!y||!st)return null;const done=doneOf(st,y);if(!done.length)return{empty:true};
  const ids=revIds(done,rdOf(y)),rv=st.rv||{},L=ids.length,a=(((rv.pos||0)%L)+L)%L;let b;
- if(rv.ov&&rv.ov.a===a&&rv.ov.b>=a&&rv.ov.b<L)b=rv.ov.b;else if(rdOf(y)!=="fwd"){const goal=(y&&y.revAmt||0.5)*20;let w=0;b=a;w+=1/pageAyat(ids[a]);while(b+1<L&&w<goal-1e-9){b++;w+=1/pageAyat(ids[b])}}else{const q=bsr(Q.H,ids[a]),lim=Q.H[Math.min(q+revK(y),Q.H.length-1)];b=a;while(b+1<L&&ids[b+1]<lim)b++}
+ if(rv.ov&&rv.ov.a===a&&rv.ov.b>=a&&rv.ov.b<L)b=rv.ov.b;else if(rdOf(y)!=="fwd"){/* count hizb-quarters (maqra) so a hizb is a real hizb; stay inside the juz unless a whole juz or more is set */const K=revK(y),seen=new Set([bsr(Q.H,ids[a])]),j0=juzOf(ids[a]);b=a;while(b+1<L){const nx=ids[b+1],q=bsr(Q.H,nx);if(K<8&&juzOf(nx)!==j0)break;if(!seen.has(q)){if(seen.size>=K)break;seen.add(q)}b++}}else{const q=bsr(Q.H,ids[a]),lim=Q.H[Math.min(q+revK(y),Q.H.length-1)];b=a;while(b+1<L&&ids[b+1]<lim)b++}
  return{juz:juzOf(ids[a]),from:ids[a],to:ids[b],a,b}}
 function advRev(stu){const p=planRev(stu);if(!p||p.empty)return;stu.st.rv={pos:(p.b+1)%revIds(doneOf(stu.st,stu.syl),rdOf(stu.syl)).length}}
 function memProg(s){if(isHafidh(s))return{done:30,pct:100,left:0};const y=s.syl,st=s.st;if(!y||!st)return null;const d=doneOf(st,y).filter(j=>j!==st.juz).length,sq=seq(st.juz,y.dir),f=st.testDue?1:Math.min(1,(st.idx||0)/sq.length),m=Math.min(30,d+f);return{done:m,pct:Math.round(m/30*1000)/10,left:30-m}}
