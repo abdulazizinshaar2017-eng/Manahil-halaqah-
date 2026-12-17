@@ -870,7 +870,7 @@ const I18N = {
   cls:["Class","الحلقة"], date:["Date","التاريخ"],
   tSheet:["Daily sheet","السجل اليومي"], tSyl:["Syllabus","المنهج"], tTest:["Juz tests","اختبارات الأجزاء"], tRep:["Reports","التقارير"], tSet:["Settings","الإعدادات"],
   sheetTitle:["Class monitoring sheet","سجل متابعة الحلقة"], teacher:["Teacher","المعلم"],
-  attendance:["Attendance","الحضور"], morning:["Morning","الصباح"], afternoon:["Afternoon","الظهيرة"], evening:["Evening","المساء"],
+  attendance:["Attendance","الحضور"], morning:["Morning","الصباح"], afternoon:["Afternoon","الظهيرة"], evening:["Evening","المساء"], midMorning:["Mid-morning","الضحى"], friOff:["Friday — day off for the Quran halaqat. No attendance today.","الجمعة — يوم عطلة للحلقات، لا يُسجَّل الحضور اليوم."],
   markAll:["Mark all present","تحضير الجميع"],
   attWarn:["Take the {s} attendance before recording lessons — {n} of {t} not marked.","سجّل حضور {s} قبل تسميع الدروس — {n} من {t} لم يُسجَّلوا."],
   attDone:["{s} attendance complete for all {t} students.","اكتمل حضور {s} لجميع الطلاب ({t})."],
@@ -1256,7 +1256,12 @@ const DEF_SET={pass:70,ded:{ruj:0.5,fath:2,lahn:1,taj:0.5},nQ:5,qLen:5,qLines:5,
 let SET=clone(DEF_SET),STU=[],RECS={},EXAMS=[];
 let tab="home",date=todayStr(),sess=(()=>{const h=new Date().getHours();return h<10?"m":h<14?"a":"e"})(),q="";
 let unRec=null;
-const SESS=[["m","morning","06:00–10:00"],["a","afternoon","10:00–14:00"],["e","evening","14:00–18:00"]];
+const SESS_ALL=[["m","morning","06:00–10:00"],["a","afternoon","10:00–14:00"],["e","evening","14:00–18:00"]],SESS_THU=[["m","morning","06:00–10:00"],["a","midMorning","10:00–12:00"]];
+let SESS=SESS_ALL,SESSM=[];
+const dowOf=d=>new Date(d+"T12:00:00").getDay();
+const isOff=d=>dowOf(d)===5;
+const sessLab=k=>{const x=SESS.find(s=>s[0]===k)||SESS_ALL.find(s=>s[0]===k);return x?T(x[1]):""};
+function syncSess(){const w=dowOf(date);SESS=w===5?[]:w===4?SESS_THU:SESS_ALL;SESSM=SESS.map(([k,,t])=>{const[a,b]=t.split("–").map(x=>{const[h,m]=x.split(":");return +h*60+ +m});return[k,a,b]});if(SESS.length&&!SESS.some(s=>s[0]===sess))sess=SESS[0][0]}
 const ATT=["","P","A","L","E"];
 let ALLSTU=[],GONE=[],CLASSES={},CUR=(()=>{try{return localStorage.getItem((sessionStorage.getItem("mnh-demo")==="1")?"mnh-cls-demo":"mnh-cls")||((sessionStorage.getItem("mnh-demo")==="1")?"demo":"abubakar")}catch(e){return"abubakar"}})();
 const BASECLS={abubakar:{name:"Halaqat Abubakar Siddiq RA",ar:"حلقة أبي بكر الصديق رضي الله عنه",teacher:"Ustadh Abdiaziz & Ustadh Mukhtar",teacherAr:"الأستاذ عبد العزيز والأستاذ مختار"}};
@@ -1355,7 +1360,7 @@ function applyLang(){const _nb=$("#dbnote");if(_nb&&!_nb.classList.contains("hid
 function tabs(){setTimeout(()=>{if(innerWidth<=760){const n=document.querySelector(".nav button.on"),nv=n?.parentElement;if(n&&nv)nv.scrollTo({left:n.offsetLeft-nv.clientWidth/2+n.offsetWidth/2,behavior:"smooth"})}},0);document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));{const n=document.querySelector(".nav"),b=n&&n.querySelector("button.on");if(b&&n.scrollWidth>n.clientWidth){const r=b.getBoundingClientRect(),nr=n.getBoundingClientRect();n.scrollBy({left:r.left-nr.left-(nr.width-r.width)/2,behavior:"smooth"})}}
  document.querySelectorAll("main>section").forEach(s=>s.classList.toggle("hide",s.id!=="v-"+tab));render()}
 function topTitle(){const t=$("#ttl");if(t)t.innerHTML=`${esc(LANG==="ar"?C().ar:C().name)}<small>${esc(fmtDate(date))} · ${esc(T("teacher"))}: ${esc(tch(C()))}</small>`}
-function render(){topTitle();if(!Q||(DB&&!ME.ready)){$("#v-"+tab).innerHTML=`<div class="loading">${esc(T("loadingQ"))}</div>`;return}if(locked()){rLocked();return}
+function render(){syncSess();topTitle();if(!Q||(DB&&!ME.ready)){$("#v-"+tab).innerHTML=`<div class="loading">${esc(T("loadingQ"))}</div>`;return}if(locked()){rLocked();return}
  ({home:rHome,dash:rDash,cls:rCls,sheet:rSheet,syl:rSyl,test:rTest,rep:rRep,set:rSet,disc:rDisc,staff:rStaff,cert:rCert})[tab]()}
 
 /* ================= daily sheet ================= */
@@ -1366,16 +1371,16 @@ function secTot(stus){const n=stus.length,o={les:[0,n],con:[0,n],rev:[0,n]};for(
 const kpiFrac=([d,t],lab)=>`<div class="kpi"><b>${t?`${d}<small>/${t}</small>`:"—"}</b><span>${esc(lab)}</span><i class="kbar"><i style="width:${t?d/t*100:0}%"></i></i></div>`;
 function counts(){const o={};for(const[k]of SECS){let d=0,t=0;for(const s of STU){const x=(RECS[s.id]||recFor(s.id))[k];if(x.from||x.st){t++;if(x.st==="ok")d++}}o[k]=[d,t]}return o}
 function rSheet(){if(locked()){rLocked();return}
- $("#park").appendChild($("#dtWrap"));const v=$("#v-sheet"),c=counts(),n=STU.length,lab=T(SESS.find(s=>s[0]===sess)[1]);
+ $("#park").appendChild($("#dtWrap"));const v=$("#v-sheet"),c=counts(),n=STU.length,lab=sessLab(sess);
  const pend=STU.filter(s=>!(RECS[s.id]?.att||{})[sess]).length;
  const pres=STU.filter(s=>["P","L"].includes((RECS[s.id]?.att||{})[sess])).length,abs=STU.filter(s=>(RECS[s.id]?.att||{})[sess]==="A").length;
  let rp=0,pf=[];for(const s of STU){const r=RECS[s.id];if(!r)continue;for(const[k]of SECS)if(["rp","nc","nr"].includes(r[k].st))rp++;const p=perf(r);if(p!=null)pf.push(p)}
  const due=STU.filter(s=>s.st?.testDue).length;
  v.innerHTML=`<div class="top"><div><h1>${esc(T("sheetTitle"))}</h1><div class="sub">${esc(LANG==="ar"?C().ar:C().name)} · ${esc(fmtDate(date))}</div></div>
  <div class="acts"><span id="sheetDate"></span><button class="btn" id="clPdf">${svg("pdf")}${esc(T("classPdf"))}</button><button class="btn" data-go="rep">${svg("pdf")}${esc(T("pDay"))} PDF</button></div></div>
- <section class="att"><div class="warn">${esc(pend?T("attWarn",{s:lab,n:pend,t:n}):T("attDone",{s:lab,t:n}))}</div>
+ ${!SESS.length?`<section class="att off"><div class="warn">${esc(T("friOff"))}</div></section>`:`<section class="att"><div class="warn">${esc(pend?T("attWarn",{s:lab,n:pend,t:n}):T("attDone",{s:lab,t:n}))}</div>
  <div class="row"><b>${esc(T("attendance"))}</b>${SESS.map(([k,l,t])=>{const done=n&&STU.every(s=>(RECS[s.id]?.att||{})[k]);return`<button class="chip${k===sess?" on":""}${done?" done":""}" data-sess="${k}"><i></i>${esc(T(l))} <small>${t}</small></button>`}).join("")}
- <span style="flex:1"></span><button class="btn pri" id="bAll">${esc(T("markAll"))} · ${esc(lab)}</button></div></section>
+ <span style="flex:1"></span><button class="btn pri" id="bAll">${esc(T("markAll"))} · ${esc(lab)}</button></div></section>`}
  <div class="stats">${(()=>{const o=secTot(STU),st=([b,k])=>`<div class="stat"><b>${b}</b><span>${esc(T(k))}</span></div>`,fr=([d,t],k)=>`<div class="stat"><b>${t?`${d}<small>/${t}</small>`:"—"}</b><span>${esc(T(k))}</span><i class="kbar"><i style="width:${t?d/t*100:0}%"></i></i></div>`;return[[`${pres}/${n}`,"sPresent"],[abs,"sAbsent"]].map(st).join("")+fr(o.les,"kLesC")+fr(o.con,"kConC")+fr(o.rev,"kRevC")+[[rp,"sRep"],[due,"sDue"],[pf.length?Math.round(pf.reduce((a,b)=>a+b)/pf.length)+"%":"—","sPerf"]].map(st).join("")})()}</div>
  <section class="card"><div class="bar"><div class="search">${'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg>'}<input id="q" value="${esc(q)}" placeholder="${esc(T("find"))}"></div>${shfChips()}
  <div class="legend"><span style="color:var(--ok)">${svg("ok")}${esc(T("cleared"))}</span><span style="color:var(--nc)">${svg("nc")}${esc(T("notCleared"))}</span><span style="color:var(--navy)">${svg("nr")}${esc(T("notRec"))}</span><span style="color:var(--rp)">${svg("rp")}${esc(T("repeat"))}</span>
@@ -1702,13 +1707,13 @@ const fitRO=new ResizeObserver(()=>fitPapers());fitRO.observe(document.body);
 
 
 /* ================= dashboard ================= */
-const SESSM=[["m",6*60,10*60],["a",10*60,14*60],["e",14*60,18*60]];
+syncSess();
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()+d.getSeconds()/60};
 const hijri=d=>{try{return new Intl.DateTimeFormat((LANG==="ar"?"ar-SA":"en-GB")+"-u-ca-islamic-umalqura",{day:"numeric",month:"long",year:"numeric"}).format(d)}catch(e){return""}};
 const hm=m=>{m=Math.max(0,Math.round(m));const h=Math.floor(m/60),mm=m%60;return h?`${h}h ${mm}m`:`${mm}m`};
 const fmtHM=x=>`${String(Math.floor(x/60)).padStart(2,"0")}:${String(x%60).padStart(2,"0")}`;
-function liveHtml(){const t=nowMin(),cur=SESSM.find(([,a,b])=>t>=a&&t<b),nxt=SESSM.find(([,a])=>a>t),n=STU.length,today=date===todayStr();
- return SESSM.map(([k,a,b])=>{const on=!!cur&&cur[0]===k,done=t>=b,lab=T(SESS.find(x=>x[0]===k)[1]),att=s=>(today?(RECS[s.id]?.att||{})[k]:"");
+function liveHtml(){if(!SESSM.length)return`<div class="note" style="padding:14px">${esc(T("friOff"))}</div>`;const t=nowMin(),cur=SESSM.find(([,a,b])=>t>=a&&t<b),nxt=SESSM.find(([,a])=>a>t),n=STU.length,today=date===todayStr();
+ return SESSM.map(([k,a,b])=>{const on=!!cur&&cur[0]===k,done=t>=b,lab=sessLab(k),att=s=>(today?(RECS[s.id]?.att||{})[k]:"");
   const marked=STU.filter(s=>att(s)).length,pres=STU.filter(s=>["P","L"].includes(att(s))).length,pc=on?Math.min(100,(t-a)/(b-a)*100):done?100:0;
   return`<div class="lses${on?" on":""}${done?" done":""}"><div class="lt"><b>${esc(lab)}</b><span>${fmtHM(a)}–${fmtHM(b)}</span>${on?`<em class="live">● ${esc(T("liveNow"))}</em>`:done?`<em class="ended">${esc(T("ended"))}</em>`:nxt&&nxt[0]===k?`<em class="soon">${esc(T("startsIn",{t:hm(a-t)}))}</em>`:""}</div>
   <div class="lbar"><i style="width:${pc}%"></i></div><div class="lf"><span>${on?esc(T("leftT",{t:hm(b-t)})):""}</span><span>${esc(T("attTaken"))}: <b>${marked}/${n}</b> · ${esc(T("presentN",{n:pres}))}</span></div>
@@ -1734,7 +1739,7 @@ function tick(){const c=document.querySelector(`#v-${tab} #clk`);if(!c)return;co
 setInterval(()=>{if(tab!=="dash"&&tab!=="home")return;tick();if(new Date().getSeconds()===0){const l=document.querySelector(`#v-${tab} #live`);if(l)l.innerHTML=tab==="home"?liveHtmlAll():liveHtml()}},1000);
 function quickAction(k,b){const cur=()=>{const t=nowMin(),c=SESSM.find(([,a,z])=>t>=a&&t<z);return c?c[0]:sess};
  if(k==="att"){sess=b.dataset.s||cur();if(date!==todayStr()){date=todayStr();$("#dt").value=date;subRecs()}tab="sheet";tabs();return}
- if(k==="allP"){sess=cur();for(const s of STU){const r=RECS[s.id]||recFor(s.id);RECS[s.id]=r;if(!r.att[sess]){r.att[sess]="P";autoAbsent(r);saveRec(s.id)}}toast(T("markAll")+" · "+T(SESS.find(x=>x[0]===sess)[1]));rDash();return}
+ if(k==="allP"){sess=cur();for(const s of STU){const r=RECS[s.id]||recFor(s.id);RECS[s.id]=r;if(!r.att[sess]){r.att[sess]="P";autoAbsent(r);saveRec(s.id)}}toast(T("markAll")+" · "+sessLab(sess));rDash();return}
  if(k==="sheet"){tab="sheet";tabs();return}
  if(k==="disc"){tab="disc";tabs();return}
  if(k==="demo"){DEMO?demoLeave():demoEnter();return}if(k==="rand"){demoRandomTest();return}if(k==="cert"){tab="cert";tabs();return}
@@ -1768,9 +1773,9 @@ function rHome(){if(locked()){rLocked();return}const v=$("#v-home");if(!v)return
  <div class="dgrid"><section class="card dcard"><div class="dh"><h2>${esc(T("dueNow"))}</h2></div>${due.length?due.slice(0,10).map(s=>`<div class="li"><span><b>${esc(s.name)}</b><small>${esc(clsOf(homeCls(s)).name)} · ${esc(T("juz"))} ${s.st.juz}</small></span><button class="btn sm gold" data-opencls="${esc(homeCls(s))}" data-to="test">${esc(T("openCls"))}</button></div>`).join(""):`<p class="note">${esc(T("none"))}</p>`}</section>
  <section class="card dcard"><div class="dh"><h2>${esc(T("recentTests"))}</h2></div>${recent.length?recent.map(e=>{const st=stuById(e.sid);return`<div class="li"><span><b>${esc(st?.name||"")}</b><small>${esc(st?clsOf(homeCls(st)).name:"")} · ${esc(e.type==="juz"?T("juzTest")+" "+e.juz:T("monthly"))}</small></span><span><b>${e.total}</b>/100 <span class="pass ${e.pass?"y":"n"}">${esc(T(e.pass?"passed":"failed"))}</span></span></div>`}).join(""):`<p class="note">${esc(T("none"))}</p>`}</section></div>`;
  tick()}
-function liveHtmlAll(){const t=nowMin(),cur=SESSM.find(([,a,b])=>t>=a&&t<b),nxt=SESSM.find(([,a])=>a>t),all=ALLSTU.filter(s=>s.cls!=="removed"),n=all.length;
+function liveHtmlAll(){if(!SESSM.length)return`<div class="note" style="padding:14px">${esc(T("friOff"))}</div>`;const t=nowMin(),cur=SESSM.find(([,a,b])=>t>=a&&t<b),nxt=SESSM.find(([,a])=>a>t),all=ALLSTU.filter(s=>s.cls!=="removed"),n=all.length;
  return SESSM.map(([k,a,b])=>{const on=!!cur&&cur[0]===k,done=t>=b,att=s=>(RECS[s.id]?.att||{})[k],marked=all.filter(s=>att(s)).length,pres=all.filter(s=>["P","L"].includes(att(s))).length,pc=on?Math.min(100,(t-a)/(b-a)*100):done?100:0;
-  return`<div class="lses${on?" on":""}${done?" done":""}"><div class="lt"><b>${esc(T(SESS.find(x=>x[0]===k)[1]))}</b><span>${fmtHM(a)}–${fmtHM(b)}</span>${on?`<em class="live">● ${esc(T("liveNow"))}</em>`:done?`<em class="ended">${esc(T("ended"))}</em>`:nxt&&nxt[0]===k?`<em class="soon">${esc(T("startsIn",{t:hm(a-t)}))}</em>`:""}</div>
+  return`<div class="lses${on?" on":""}${done?" done":""}"><div class="lt"><b>${esc(sessLab(k))}</b><span>${fmtHM(a)}–${fmtHM(b)}</span>${on?`<em class="live">● ${esc(T("liveNow"))}</em>`:done?`<em class="ended">${esc(T("ended"))}</em>`:nxt&&nxt[0]===k?`<em class="soon">${esc(T("startsIn",{t:hm(a-t)}))}</em>`:""}</div>
   <div class="lbar"><i style="width:${pc}%"></i></div><div class="lf"><span>${on?esc(T("leftT",{t:hm(b-t)})):""}</span><span>${esc(T("attTaken"))}: <b>${marked}/${n}</b> · ${esc(T("presentN",{n:pres}))}</span></div></div>`}).join("")}
 
 /* ================= class profiles ================= */
