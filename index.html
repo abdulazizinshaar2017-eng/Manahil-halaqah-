@@ -839,6 +839,24 @@ table.days .badge{margin-inline-start:6px}.badge.ok{background:#e5f5ec;color:#1f
 }
 @media (max-width:600px){.gsplit{grid-template-rows:auto 1fr}.gside{position:static}.glang{top:22px!important}}
 
+/* redesign: role cards with their own colour */
+.gcalli{display:block;width:min(300px,70%);margin:0 auto 12px;filter:brightness(0) invert(1) sepia(1) saturate(2.6) hue-rotate(358deg) brightness(.95)}
+.groles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:4px 0 10px}
+.grole{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px 12px;border-radius:16px;border:1.5px solid #eadfca;background:#fff;cursor:pointer;font:inherit;color:#5a4a40;transition:transform .15s,box-shadow .15s,border-color .15s}
+.grole:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(60,30,10,.08)}
+.grole .gri{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:#f6f1e7}.grole .gri svg{width:26px;height:26px}
+.grole b{font-size:15px}
+.grole.r-admin .gri{color:#7a1628;background:#f9eaec}.grole.r-teacher .gri{color:#1f7a4a;background:#e7f5ec}.grole.r-parent .gri{color:#1f4e9a;background:#e8effb}
+.grole.r-admin.on{border-color:#7a1628;box-shadow:0 0 0 3px rgba(122,22,40,.12);color:#7a1628}
+.grole.r-teacher.on{border-color:#1f7a4a;box-shadow:0 0 0 3px rgba(31,122,74,.14);color:#1f7a4a}
+.grole.r-parent.on{border-color:#1f4e9a;box-shadow:0 0 0 3px rgba(31,78,154,.14);color:#1f4e9a}
+.grole.on .gri{color:#fff}.grole.r-admin.on .gri{background:#7a1628}.grole.r-teacher.on .gri{background:#1f7a4a}.grole.r-parent.on .gri{background:#1f4e9a}
+.gbox{border-top:5px solid #7a1628}.gbox.role-teacher{border-top-color:#1f7a4a}.gbox.role-parent{border-top-color:#1f4e9a}
+.gbox.role-teacher .gbtn.p{background:#1f7a4a;border-color:#1f7a4a}.gbox.role-parent .gbtn.p{background:#1f4e9a;border-color:#1f4e9a}
+.gbox.role-teacher h1{color:#1f5a38}.gbox.role-parent h1{color:#1a3f7d}
+.gsec{margin:10px 0 0;font-size:12px;color:#8a7b6c;text-align:center;line-height:1.5}
+@media(max-width:560px){.groles{gap:6px}.grole{padding:10px 4px}.grole .gri{width:38px;height:38px}.grole b{font-size:13px}}
+
 </style>
 </head>
 <body>
@@ -1027,6 +1045,9 @@ const ar=()=>{try{return localStorage.getItem("mnh-lang")==="ar"}catch(e){return
 const L=(en,a)=>ar()?a:en;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let gate;
+const GICON={admin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>',
+ teacher:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6c3-1.5 6.5-1.5 10 1 3.5-2.5 7-2.5 10-1v13c-3-1.5-6.5-1.5-10 1-3.5-2.5-7-2.5-10-1z"/><path d="M12 7v13"/></svg>',
+ parent:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="7" r="3"/><circle cx="17" cy="9" r="2.3"/><path d="M2.5 20c.5-3.5 2.8-5.5 5.5-5.5s5 2 5.5 5.5"/><path d="M14 20c.3-2.6 1.6-4.2 3-4.2s2.8 1.6 3.1 4.2"/></svg>'};
 function showGate(msg,err){
  if(!gate){gate=document.createElement("div");gate.id="gate";document.body.appendChild(gate)}
  const _em=(document.getElementById("gEmail")||{}).value||"",_nm=(document.getElementById("gName")||{}).value||"";
@@ -1040,18 +1061,19 @@ function showGate(msg,err){
  gate.innerHTML=`<div class="gsplit"><aside class="gart"><div class="gartin"><div class="gbrand"><span class="gbl"><img alt="" src="${crest}"></span><b>${L("Manahil Education Centre","مركز المناهل التعليمي")}</b></div>
  <div class="gverse"><div class="gsura">سُورَةُ القَمَر</div><div class="gbig">القُرْآن</div><div class="gdiv"><i></i><span>◇</span><i></i></div>
  <p class="gaya">وَلَقَدْ يَسَّرْنَا الْقُرْآنَ لِلذِّكْرِ فَهَلْ مِن مُّدَّكِرٍ ﴿١٧﴾</p><p class="gtr" dir="ltr">And We have made the Qur'an easy to remember — so is there anyone who will take heed?</p><p class="gref">Al-Qamar 54:17</p></div>
- <p class="gpow">MANAHIL EDUCATION CENTRE · Shariff Tower, Mweni Road, Nairobi</p></div></aside>
+ ${calli?`<img class="gcalli" alt="مركز المناهل التعليمي" src="${calli}">`:""}<p class="gpow">MANAHIL EDUCATION CENTRE · Shariff Tower, Mweni Road, Nairobi</p></div></aside>
  <main class="gside"><div class="glang"><button type="button" data-gl="${ar()?"en":"ar"}">文A ${ar()?"English":"العربية"}</button></div>
- <div class="gbox"><div class="gport"><img alt="" src="${crest}"><span>${L("Manahil Quran Halaqa Portal","بوابة حلقات المناهل القرآنية")}</span></div>
- <h1>${L("Sign in","تسجيل الدخول")}</h1><p class="gsub">${L("Choose who you are, then enter your details.","اختر صفتك ثم أدخل بياناتك.")}</p>
- <div class="gtabs" role="tablist">${["admin","teacher","parent"].map(k=>`<button type="button" role="tab" data-grole="${k}" class="${k===R?"on":""}" aria-selected="${k===R}">${RL[k][0]}</button>`).join("")}</div>
+ <div class="gbox role-${R}"><div class="gport"><img alt="" src="${crest}"><span>${L("Manahil Quran Halaqa Portal","بوابة حلقات المناهل القرآنية")}</span></div>
+ <h1>${R==="admin"?L("Admin sign in","دخول الإدارة"):R==="parent"?L("Parent sign in","دخول ولي الأمر"):L("Teacher sign in","دخول المعلم")}</h1><p class="gsub">${L("Choose who you are, then enter your details.","اختر صفتك ثم أدخل بياناتك.")}</p>
+ <div class="groles" role="tablist">${["admin","teacher","parent"].map(k=>`<button type="button" role="tab" data-grole="${k}" class="grole r-${k}${k===R?" on":""}" aria-selected="${k===R}"><span class="gri">${GICON[k]}</span><b>${RL[k][0]}</b></button>`).join("")}</div>
  <p class="ghint">${RL[R][1]}</p>
  ${msg?`<p class="gmsg${err?" err":""}">${esc(msg)}</p>`:""}
 
  <form id="gForm"><label class="glab">${L("Email","البريد الإلكتروني")}<input id="gEmail" type="email" autocomplete="email" required placeholder="example@mail.com"></label>
  <label class="glab"><span class="glrow">${L("Password","كلمة المرور")}<button id="gForgot" type="button">${L("Forgot password?","نسيت كلمة المرور؟")}</button></span><span class="gpw"><input id="gPass" type="password" autocomplete="current-password" required minlength="6" placeholder="••••••••"><button type="button" id="gEye" aria-label="${L("Show password","إظهار كلمة المرور")}">👁</button></span></label>
  <input id="gName" autocomplete="name" placeholder="${L("Your full name (new accounts)","اسمك الكامل (للحساب الجديد)")}" class="hide">
- <button class="gbtn p" type="submit" id="gIn">${L("Sign in","تسجيل الدخول")}</button></form>
+ <button class="gbtn p" type="submit" id="gIn">${R==="admin"?L("Sign in as admin","الدخول كمشرف"):R==="parent"?L("Sign in as parent","الدخول كولي أمر"):L("Sign in as teacher","الدخول كمعلم")}</button></form>
+ <p class="gsec">🔒 ${L("Two-step verification (Google Authenticator) · signed out after 5 minutes without activity","تحقق بخطوتين (Google Authenticator) · خروج تلقائي بعد 5 دقائق دون نشاط")}</p>
  <div class="glinks"><button id="gNew" type="button">${L("Create an account","إنشاء حساب")}</button></div></div></main></div>`;
  gate.classList.remove("hide");
 }
@@ -1131,10 +1153,17 @@ async function start(){setTimeout(slowNote,12000);
   try{if(mode==="new"){const c=await auth.createUserWithEmailAndPassword(em,pw);if(nm)await c.user.updateProfile({displayName:nm});try{await c.user.sendEmailVerification({url:location.origin})}catch(x){}}else{MMSCRED={em,pw};await auth.signInWithEmailAndPassword(em,pw)}}catch(x){if(mfaCatch(x))return;showGate(friendly(x),true)}});
  window.SITE={signOut:async()=>{await auth.signOut();location.reload()},verify:async()=>{if(auth.currentUser)await auth.currentUser.sendEmailVerification({url:location.origin})}};
  let booted=false;
+ /* sign out after 5 minutes without a tap, key or scroll (shared by all open tabs on this device) */
+ const IDLE=5*60*1000,actAt=()=>{try{return +localStorage.getItem("mnh-act")||0}catch(e){return 0}},touch=()=>{try{localStorage.setItem("mnh-act",String(Date.now()))}catch(e){}};
+ ["pointerdown","keydown","touchstart","wheel","input"].forEach(e=>addEventListener(e,touch,{passive:true,capture:true}));
+ const idleOut=async()=>{try{sessionStorage.setItem("mnh-idle","1")}catch(e){}try{await auth.signOut()}catch(e){}location.reload()};
+ const idleChk=()=>{if(!booted||!auth.currentUser)return;if(window.MNH_BUSY&&window.MNH_BUSY()){touch();return}const t=actAt();if(t&&Date.now()-t>=IDLE)idleOut()};
+ setInterval(idleChk,15000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)idleChk()});
  auth.onAuthStateChanged(async u=>{try{await onUser(u)}catch(x){console.error(x);STEP="error: "+(x.message||x);showGate(L("Something went wrong: ","حدث خطأ: ")+(x.message||String(x)),true)}});
  const onUser=async u=>{
-  if(!u){if(booted){location.reload();return}let m="";try{if(sessionStorage.getItem("mnh-mfa-done")){m=L("Two-step verification is on. Sign in again — you will be asked for the code from Google Authenticator.","تم تفعيل التحقق بخطوتين. سجّل الدخول مرة أخرى وسيُطلب منك رمز Google Authenticator.");sessionStorage.removeItem("mnh-mfa-done")}else if(sessionStorage.getItem("mnh-mfa-relog")){m=L("For safety, sign in once more, then turn on two-step verification.","للأمان، سجّل الدخول مرة أخرى ثم فعّل التحقق بخطوتين.");sessionStorage.removeItem("mnh-mfa-relog")}}catch(e){}showGate(m);return}
+  if(!u){if(booted){location.reload();return}let m="";try{if(sessionStorage.getItem("mnh-idle")){m=L("You were signed out after 5 minutes without activity. Please sign in again.","تم تسجيل خروجك بعد 5 دقائق دون نشاط. سجّل الدخول مرة أخرى.");sessionStorage.removeItem("mnh-idle")}else if(sessionStorage.getItem("mnh-mfa-done")){m=L("Two-step verification is on. Sign in again — you will be asked for the code from Google Authenticator.","تم تفعيل التحقق بخطوتين. سجّل الدخول مرة أخرى وسيُطلب منك رمز Google Authenticator.");sessionStorage.removeItem("mnh-mfa-done")}else if(sessionStorage.getItem("mnh-mfa-relog")){m=L("For safety, sign in once more, then turn on two-step verification.","للأمان، سجّل الدخول مرة أخرى ثم فعّل التحقق بخطوتين.");sessionStorage.removeItem("mnh-mfa-relog")}}catch(e){}showGate(m);return}
   if(booted)return;
+  {const t=actAt();if(t&&Date.now()-t>=IDLE){await idleOut();return}touch()}
   STEP="token";let tok=null;try{tok=await TO(u.getIdTokenResult(),9000,"token")}catch(e){console.error(e)}
   const prov=tok&&tok.claims&&tok.claims.firebase&&tok.claims.firebase.sign_in_provider;
   if(prov&&prov!=="password"){await auth.signOut();showGate(L("Please sign in with your email and password. Google sign-in is not used for this system.","سجّل الدخول ببريدك الإلكتروني وكلمة المرور. لا يُستخدم الدخول عبر Google في هذا النظام."),true);return}
@@ -2389,6 +2418,7 @@ const AUD={idb:null,CH:120000,
 let REC=null;const AURL={};
 const mmss=s=>`${String(Math.floor(s/60)).padStart(2,"0")}:${String(Math.floor(s%60)).padStart(2,"0")}`;
 const recEl=()=>REC?Math.round((REC.acc+(REC.paused?0:Date.now()-REC.t0))/1000):0;
+window.MNH_BUSY=()=>!!REC;
 async function recStart(ex){if(REC||!ex)return;if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){toast(T("recNo"));return}
  let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,channelCount:1}})}catch(e){console.error(e);toast(T("recDenied"));return}
  const mime=["audio/webm;codecs=opus","audio/ogg;codecs=opus","audio/mp4","audio/webm"].find(m=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m))||"";
