@@ -528,7 +528,7 @@ html,body{max-width:100%;overflow-x:hidden}@supports(overflow:clip){html,body{ov
  #v-sheet .legend{flex-wrap:wrap;gap:8px;font-size:12px}
 }
 @media(min-width:761px) and (max-width:1100px){#v-sheet .sheet td.cell:nth-of-type(odd){border-inline-start-width:4px}#v-sheet .bar{flex-direction:row}#v-sheet .search{flex:1 1 240px;height:44px}}
-@media(max-width:1100px){#v-sheet .sheet td.attc .dots{padding-bottom:12px}#v-sheet .sheet .dot{position:relative;overflow:visible}#v-sheet .sheet .dot::after{content:attr(data-l);position:absolute;top:calc(100% + 1px);left:50%;transform:translateX(-50%);font-size:9.5px;color:var(--mut);white-space:nowrap;font-weight:600}#v-sheet .sheet .dot.cur::after{color:var(--mar)}}
+@media(max-width:1100px){#v-sheet .sheet td.attc .dots{padding-bottom:12px}#v-sheet .sheet .dot{position:relative;overflow:visible}#v-sheet .sheet .dot::after{content:attr(data-sl);position:absolute;top:calc(100% + 1px);left:50%;transform:translateX(-50%);font-size:9.5px;color:var(--mut);white-space:nowrap;font-weight:600}#v-sheet .sheet .dot.cur::after{color:var(--mar)}}
 /* teacher portals */
 .idchip{display:flex;gap:10px;align-items:center;margin:10px 0 6px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
 .idchip img{width:34px;height:34px;border-radius:50%;object-fit:cover;flex:none}.idchip b{display:block;font-size:14px;line-height:1.2}.idchip small{display:block;font-size:11.5px;color:var(--mut);line-height:1.25}
@@ -1393,7 +1393,7 @@ function rows(){const tb=$("#tb");if(!tb)return;const list=STU.filter(s=>shfOk(s
 function rowHtml(s){const r=RECS[s.id]||recFor(s.id),p=perf(r);
  const pos=isHafidh(s)?`<span class="badge hz">${esc(T("hzBadge"))}</span>`:s.syl&&s.st?(s.st.testDue?`<span class="badge due">${esc(T("testDue",{j:s.st.juz}))}</span>`+`<span class="badge memf">${esc(T("memBadge"))}</span>`:`<span class="badge memf">${esc(T("memBadge"))} · ${esc(T("juz"))} ${s.st.juz}</span>`):`<button class="badge none" data-go="syl" style="border:0">${esc(T("noSyl"))}</button>`;
  return `<tr data-sid="${esc(s.id)}"><td class="stu"><div class="who"><span class="av">${esc(s.name.split(/\s+/).slice(0,2).map(w=>w[0]).join("").toUpperCase())}</span><div class="nm">${esc(s.name)}<small>${esc(s.adm)}</small>${pos}${s.syl&&s.st&&!isHafidh(s)?(p=>p?`<span class="mini" title="${esc(T("mpMem",{d:Math.round(p.done*10)/10}))}"><i style="width:${p.pct}%"></i></span><small class="minit">${Math.round(p.pct)}% · ${esc(T("mpLeft",{l:Math.round(p.left*10)/10,pg:Math.round(p.left*20)}))}</small>`:"")(memProg(s)):""}${s.syl&&s.st?revBar(s,true):""}</div></div></td>
- <td class="attc"><div class="dots">${SESS.map(([k,l])=>{const a=(r.att||{})[k]||"";return`<button class="dot ${a}${k===sess?" cur":""}" data-att="${k}" data-l="${esc(T(l).slice(0,LANG==="ar"?6:3))}" aria-label="${k} ${a||"-"}">${a}</button>`}).join("")}</div></td>
+ <td class="attc"><div class="dots">${SESS.map(([k,l])=>{const a=(r.att||{})[k]||"";return`<button class="dot ${a}${k===sess?" cur":""}" data-att="${k}" data-sl="${esc(T(l).slice(0,LANG==="ar"?6:3))}" aria-label="${k} ${a||"-"}">${a}</button>`}).join("")}</div></td>
  ${SECS.map(([k,en,ar,col])=>secCell(s,r,k).replace("<td ",`<td data-lab="${esc(LANG==="ar"?ar:T(en))}" style="--sc:${col}" `)).join("")}
  <td class="cell pcell" data-lab="${esc(T("perfNote"))}"><div class="perf">${perfRing(p)}<b style="font-size:22px">${p==null?"—":p+"%"}</b></div>
  <textarea class="nt" rows="1" data-note placeholder="${esc(T("addNote"))}">${esc(r.note)}</textarea></td></tr>`}
@@ -2087,7 +2087,7 @@ ${ME.role!=="admin"?`<p class="note" style="margin-top:14px">${esc(T("setAdminOn
 
 /* ================= events ================= */
 document.addEventListener("click",e=>{const dtr=e.target.closest("tr[data-dfilt]");if(dtr&&!e.target.closest("button")){DSC.filt=DSC.filt===dtr.dataset.dfilt?"":dtr.dataset.dfilt;rDisc();return}const b=e.target.closest("button,[data-dj]");if(!b)return;
- if(b.dataset.l){LANG=b.dataset.l;try{localStorage.setItem("mnh-lang",LANG)}catch(x){}applyLang();render();return}
+ if(b.dataset.l&&b.closest(".lang")){LANG=b.dataset.l;try{localStorage.setItem("mnh-lang",LANG)}catch(x){}applyLang();render();return}
  if(b.dataset.tab){tab=b.dataset.tab;if(isT()&&(tab==="home"||tab==="cls"))tab="dash";tabs();return}
  if(b.dataset.qa){quickAction(b.dataset.qa,b);return}
  if(b.id==="bkOut"){exportAll();return}
