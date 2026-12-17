@@ -1590,7 +1590,7 @@ function sendDlg(stu,makeEl,name,msg){if(!stu)return;SEND={makeEl,name};const n=
 
 /* class list and syllabus documents */
 const dirLab=(d,L)=>d==="fwdr"?(L==="ar"?"تنازلي: من البقرة إلى الناس (آخر سورة في الجزء أولًا)":"Descending — Al-Baqara → An-Naas (last surah of each juz first)"):d==="revm"?(L==="ar"?"تصاعدي: من الناس إلى البقرة (الجزء بترتيب المصحف)":"Ascending — An-Naas → Al-Baqara (each juz in mushaf order)"):d==="rev"?(L==="ar"?"تصاعدي: من الناس إلى البقرة":"Ascending — An-Naas → Al-Baqara"):(L==="ar"?"تنازلي: من البقرة إلى الناس":"Descending — Al-Baqara → An-Naas");
-const PAGES=[[0.25,"ربع صفحة","¼ page"],[0.5,"نصف صفحة","½ page"],[0.75,"ثلاثة أرباع صفحة","¾ page"],[1,"صفحة","1 page"],[1.5,"صفحة ونصف","1½ pages"],[2,"صفحتان","2 pages"],[3,"٣ صفحات","3 pages"],[4,"٤ صفحات","4 pages"],[5,"٥ صفحات","5 pages"]];
+const PAGES=[[0.25,"ربع صفحة","¼ page"],[0.5,"نصف صفحة","½ page"],[0.75,"ثلاثة أرباع صفحة","¾ page"],[1,"صفحة","1 page"],[1.5,"صفحة ونصف","1½ pages"],[2,"صفحتان","2 pages"],[3,"٣ صفحات","3 pages"],[4,"٤ صفحات","4 pages"],[5,"٥ صفحات","5 pages"],[10,"حزب (١٠ صفحات تقريبًا)","1 hizb (≈10 pages)"],[20,"جزء كامل (٢٠ صفحة تقريبًا)","1 juz (≈20 pages)"]];
 const amtLab=(y,L)=>{if(!y)return"—";if(y.unit!=="page")return`${y.amt} ${L==="ar"?"آيات":"ayat"}`;const r=PAGES.find(x=>x[0]==y.amt);return r?(L==="ar"?r[1]:r[2]):`${y.amt} ${L==="ar"?"صفحة":"pages"}`};
 const REVS=[[0.125,"مقرأ","1 maqra"],[0.25,"مقرآن","2 maqra"],[0.5,"حزب","1 hizb"],[1,"جزء","1 juz"],[2,"جزآن","2 juz"],[3,"٣ أجزاء","3 juz"],[4,"٤ أجزاء","4 juz"],[5,"٥ أجزاء","5 juz"],[6,"٦ أجزاء","6 juz"],[8,"٨ أجزاء","8 juz"],[10,"١٠ أجزاء","10 juz"]];
 const revLab=(f,L)=>{const r=REVS.find(x=>x[0]==f);return r?(L==="ar"?r[1]:r[2]):(f>=1?`${f} ${L==="ar"?"أجزاء":"juz"}`:"—")};
