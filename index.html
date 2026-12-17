@@ -855,7 +855,7 @@ const I18N = {
   sPresent:["Present this session","حاضر في هذه الفترة"], sAbsent:["Absent","غائب"], sLes:["Lessons cleared","دروس مُجازة"], sRep:["To repeat","للإعادة"], sDue:["Juz tests due","اختبارات مستحقة"], sPerf:["Class performance","أداء الحلقة"],
   // syllabus
   sylTitle:["Student syllabus","منهج الطلاب"], sylSub:["Set each student's daily portion. The system then plans lesson, connection and revision every day.","حدّد المقرر اليومي لكل طالب، ثم يخطط النظام الدرس والربط والمراجعة كل يوم تلقائيًا."],
-  direction:["Order","الاتجاه"], dirFwd:["Descending — Al-Baqara → An-Naas","تنازلي: من البقرة إلى الناس"], dirRev:["Ascending — An-Naas → Al-Baqara","تصاعدي: من الناس إلى البقرة"],
+  direction:["Order","الاتجاه"], dirFwd:["Descending — Al-Baqara → An-Naas","تنازلي: من البقرة إلى الناس"], dirRev:["Ascending — An-Naas → Al-Baqara","تصاعدي: من الناس إلى البقرة"], dirRevM:["Ascending — each juz in mushaf order","تصاعدي — كل جزء بترتيب المصحف"], revOrder:["Revision order","اتجاه المراجعة"],
   curJuz:["Current juz","الجزء الحالي"], nextAt:["Next lesson starts at","يبدأ الدرس القادم من"], daily:["Daily lesson","الدرس اليومي"],
   unitAyat:["ayat","آية"], unitPage:["pages","صفحة"], revDaily:["Revision per day","المراجعة اليومية"], doneJuz:["Completed juz","الأجزاء المحفوظة"],
   quarter:["¼ juz","ربع جزء"], half:["½ juz","نصف جزء"], one:["1 juz","جزء"], two:["2 juz","جزآن"],
@@ -1175,6 +1175,7 @@ const rangeLabel=(f,t,lang=LANG)=>{if(!f||!t)return"—";const[s1,a1]=sa(f),[s2,
 const SEQ={};
 function seq(j,dir="fwd"){const k=j+dir;if(SEQ[k])return SEQ[k];/* juz 1 is counted from Al-Baqara: Al-Faatiha is learned first, outside the cycle */const a=jStart(j),b=Q.J[j+1]-1;let ids=[];for(let i=a;i<=b;i++)ids.push(i);
  if(dir==="rev"){const g={},ord=[];for(const id of ids){const s=sa(id)[0];if(!g[s]){g[s]=[];ord.push(s)}g[s].push(id)}ids=ord.reverse().flatMap(s=>g[s])}return SEQ[k]=ids}
+const isAsc=d=>d==="rev"||d==="revm";
 const jStart=j=>j===1?Q.S[2][0]:Q.J[j];
 const juzSurahs=j=>{const a=sa(jStart(j))[0],b=sa(Q.J[j+1]-1)[0],o=[];for(let s=a;s<=b;s++)o.push(s);return o};
 const ayBounds=(j,s)=>{const lo=Math.max(jStart(j),Q.S[s][0]),hi=Math.min(Q.J[j+1]-1,Q.S[s][0]+Q.S[s][1]-1);return[sa(lo)[1],sa(hi)[1]]};
@@ -1250,18 +1251,19 @@ function planLesson(stu){const y=stu.syl,st=stu.st;if(!y||!st)return null;if(st.
 function planConn(stu,lp){if(!stu.syl||!stu.st)return null;const sq=seq(stu.st.juz,stu.syl.dir);
  if(lp&&lp.locked)return{juz:stu.st.juz,from:sq[0],to:sq[sq.length-1]};if(!lp||lp.a<1)return{empty:true,juz:stu.st.juz};return{juz:stu.st.juz,from:sq[0],to:sq[lp.a-1]}}
 /* revision runs through the completed juz in mushaf order, measured in maqra (¼ hizb = ⅛ juz) */
-const autoDone=(dir,juz)=>dir==="rev"?Array.from({length:30-juz},(_,i)=>juz+1+i):Array.from({length:Math.max(0,juz-1)},(_,i)=>i+1);
+const autoDone=(dir,juz)=>isAsc(dir)?Array.from({length:30-juz},(_,i)=>juz+1+i):Array.from({length:Math.max(0,juz-1)},(_,i)=>i+1);
 /* completed juz follow the order and current juz, unless the teacher adjusted them by hand on the syllabus card */
 const doneOf=(st,y)=>!st?[]:st.doneManual?(st.done||[]):autoDone(y?.dir||"fwd",st.juz||1);
 const RVC={};
-const revIds=done=>{const ds=[...new Set(done)].sort((x,y)=>x-y),k=ds.join(",");if(RVC[k])return RVC[k];const o=[];for(const j of ds){for(let i=jStart(j);i<=Q.J[j+1]-1;i++)o.push(i)}return RVC[k]=o};
+const revIds=(done,rd)=>{const ds=[...new Set(done)].sort((x,y)=>x-y),k=ds.join(",")+(rd||"");if(RVC[k])return RVC[k];const o=[];if(rd==="rev"||rd==="revm"){for(const j of ds.reverse())o.push(...seq(j,rd))}else for(const j of ds){for(let i=jStart(j);i<=Q.J[j+1]-1;i++)o.push(i)}return RVC[k]=o};
+const rdOf=y=>y&&y.revDir==="rev"?(y.dir==="revm"?"revm":"rev"):"fwd";
 const revK=y=>Math.max(1,Math.round((y&&y.revAmt||0.5)*8));
 function planRev(stu){const y=stu.syl,st=stu.st;if(!y||!st)return null;const done=doneOf(st,y);if(!done.length)return{empty:true};
- const ids=revIds(done),rv=st.rv||{},L=ids.length,a=(((rv.pos||0)%L)+L)%L;let b;
- if(rv.ov&&rv.ov.a===a&&rv.ov.b>=a&&rv.ov.b<L)b=rv.ov.b;else{const q=bsr(Q.H,ids[a]),lim=Q.H[Math.min(q+revK(y),Q.H.length-1)];b=a;while(b+1<L&&ids[b+1]<lim)b++}
+ const ids=revIds(done,rdOf(y)),rv=st.rv||{},L=ids.length,a=(((rv.pos||0)%L)+L)%L;let b;
+ if(rv.ov&&rv.ov.a===a&&rv.ov.b>=a&&rv.ov.b<L)b=rv.ov.b;else if(rdOf(y)!=="fwd"){const goal=(y&&y.revAmt||0.5)*20;let w=0;b=a;w+=1/pageAyat(ids[a]);while(b+1<L&&w<goal-1e-9){b++;w+=1/pageAyat(ids[b])}}else{const q=bsr(Q.H,ids[a]),lim=Q.H[Math.min(q+revK(y),Q.H.length-1)];b=a;while(b+1<L&&ids[b+1]<lim)b++}
  return{juz:juzOf(ids[a]),from:ids[a],to:ids[b],a,b}}
-function advRev(stu){const p=planRev(stu);if(!p||p.empty)return;stu.st.rv={pos:(p.b+1)%revIds(doneOf(stu.st,stu.syl)).length}}
-function nextJuz(j,dir){return dir==="rev"?(j>1?j-1:null):(j<30?j+1:null)}
+function advRev(stu){const p=planRev(stu);if(!p||p.empty)return;stu.st.rv={pos:(p.b+1)%revIds(doneOf(stu.st,stu.syl),rdOf(stu.syl)).length}}
+function nextJuz(j,dir){return isAsc(dir)?(j>1?j-1:null):(j<30?j+1:null)}
 const blankSec=()=>({juz:null,from:null,to:null,st:"",mk:{},adj:{ruj:0,fath:0,lahn:0}});
 function recFor(sid,force){
  if(RECS[sid]&&!force)return RECS[sid];
@@ -1587,7 +1589,7 @@ function sendDlg(stu,makeEl,name,msg){if(!stu)return;SEND={makeEl,name};const n=
  document.body.appendChild(m)}
 
 /* class list and syllabus documents */
-const dirLab=(d,L)=>d==="rev"?(L==="ar"?"تصاعدي: من الناس إلى البقرة":"Ascending — An-Naas → Al-Baqara"):(L==="ar"?"تنازلي: من البقرة إلى الناس":"Descending — Al-Baqara → An-Naas");
+const dirLab=(d,L)=>d==="revm"?(L==="ar"?"تصاعدي: من الناس إلى البقرة (الجزء بترتيب المصحف)":"Ascending — An-Naas → Al-Baqara (each juz in mushaf order)"):d==="rev"?(L==="ar"?"تصاعدي: من الناس إلى البقرة":"Ascending — An-Naas → Al-Baqara"):(L==="ar"?"تنازلي: من البقرة إلى الناس":"Descending — Al-Baqara → An-Naas");
 const PAGES=[[0.25,"ربع صفحة","¼ page"],[0.5,"نصف صفحة","½ page"],[0.75,"ثلاثة أرباع صفحة","¾ page"],[1,"صفحة","1 page"],[1.5,"صفحة ونصف","1½ pages"],[2,"صفحتان","2 pages"],[3,"٣ صفحات","3 pages"],[4,"٤ صفحات","4 pages"],[5,"٥ صفحات","5 pages"]];
 const amtLab=(y,L)=>{if(!y)return"—";if(y.unit!=="page")return`${y.amt} ${L==="ar"?"آيات":"ayat"}`;const r=PAGES.find(x=>x[0]==y.amt);return r?(L==="ar"?r[1]:r[2]):`${y.amt} ${L==="ar"?"صفحة":"pages"}`};
 const REVS=[[0.125,"مقرأ","1 maqra"],[0.25,"مقرآن","2 maqra"],[0.5,"حزب","1 hizb"],[1,"جزء","1 juz"],[2,"جزآن","2 juz"],[3,"٣ أجزاء","3 juz"],[4,"٤ أجزاء","4 juz"],[5,"٥ أجزاء","5 juz"],[6,"٦ أجزاء","6 juz"],[8,"٨ أجزاء","8 juz"],[10,"١٠ أجزاء","10 juz"]];
@@ -1772,7 +1774,7 @@ function rSyl(){if(locked()){rLocked();return}const v=$("#v-syl");
  ${GONE.length?`<details class="card" style="padding:12px 14px;margin-top:14px"><summary><b>${esc(T("goneList"))} (${GONE.length})</b></summary><table class="grid" style="margin-top:8px"><tbody>${GONE.map(s=>`<tr><td><b>${esc(s.name)}</b> <span class="note">${esc(s.adm)}</span></td><td class="note">${esc(T("removedOn"))} ${esc(s.removedOn||"")}</td><td style="text-align:end"><button class="btn sm" data-restu="${esc(s.id)}">${esc(T("restore"))}</button></td></tr>`).join("")}</tbody></table></details>`:""}`;document.querySelectorAll("#v-syl [data-syl]").forEach(previewSyl)}
 const revOpts=sel=>REVS.map(([v,ar,en])=>`<option value="${v}"${v==sel?" selected":""}>${esc(LANG==="ar"?ar:en)}</option>`).join("");
 const pageOpts=sel=>PAGES.map(([v,ar,en])=>`<option value="${v}"${v==sel?" selected":""}>${esc(LANG==="ar"?ar:en)}</option>`).join("");
-const startSt=dir=>dir==="rev"?{juz:30,idx:0,done:[],testDue:false,rv:{pos:0}}:{juz:1,idx:0,done:[],testDue:false,rv:{pos:0}};
+const startSt=dir=>isAsc(dir)?{juz:30,idx:0,done:[],testDue:false,rv:{pos:0}}:{juz:1,idx:0,done:[],testDue:false,rv:{pos:0}};
 const allSurOpts=(list,sel,blank)=>(blank?`<option value="">—</option>`:"")+list.map(x=>`<option value="${x}"${x===sel?" selected":""}>${esc(sName(x))}</option>`).join("");
 const surOfJuzs=js=>{const o=new Set();for(const j of js)for(const x of juzSurahs(j))o.add(x);return[...o].sort((a,b)=>a-b)};
 function rangeFields(p,list,f,t,blank){const[fs,fa]=f?sa(f):[list[0],""],[ts,ta]=t?sa(t):[fs,""];
@@ -1783,8 +1785,8 @@ function sylRow(s,isNew){const y0=s.syl||{dir:"fwd",unit:"page",amt:1,revAmt:0.5
  const head=isNew?`<div class="sg" style="margin-bottom:10px"><label class="fld">${esc(T("name"))} *<input data-n="name" autocomplete="off"></label><label class="fld">${esc(T("admNo"))}<input data-n="adm" placeholder="MNH 190"></label><label class="fld">${esc(T("guardian"))}<input data-n="guardian"></label><label class="fld">${esc(T("relation"))}<select data-n="rel">${["Father","Mother","Brother","Sister","Uncle","Aunt","Grandparent","Other"].map(r=>`<option>${r}</option>`).join("")}</select></label><label class="fld">${esc(T("phoneNo"))}<input data-n="phone" inputmode="tel" placeholder="07XX XXX XXX"></label></div>`
   :`<div class="sh"><div><b>${esc(s.name)}</b> <span class="note">${esc(s.adm)}</span></div><span class="badge${s.syl?(st.testDue?" due":""):" none"}">${s.syl?(st.testDue?esc(T("testDue",{j:st.juz})):`${esc(T("juz"))} ${st.juz} · ${esc(T("progress"))} ${pct}%`):esc(T("noSyl"))}</span></div>`;
  const done=doneOf(st,y),curS=lp.from?sa(lp.from)[0]:juzSurahs(st.juz)[0];
- return`<div class="${isNew?"":"card "}sylc" data-syl="${esc(s.id)}">${head}
- <div class="sg"><label class="fld">${esc(T("direction"))}<select data-y="dir"><option value="fwd"${y.dir==="fwd"?" selected":""}>${esc(T("dirFwd"))}</option><option value="rev"${y.dir==="rev"?" selected":""}>${esc(T("dirRev"))}</option></select></label>
+ return`<div class="${isNew?"":"card "}sylc" data-syl="${esc(s.id)}" data-pd="${esc(y.dir)}">${head}
+ <div class="sg"><label class="fld">${esc(T("direction"))}<select data-y="dir"><option value="fwd"${y.dir==="fwd"?" selected":""}>${esc(T("dirFwd"))}</option><option value="rev"${y.dir==="rev"?" selected":""}>${esc(T("dirRev"))}</option><option value="revm"${y.dir==="revm"?" selected":""}>${esc(T("dirRevM"))}</option></select></label>
  <label class="fld">${esc(T("curJuz"))}<select data-y="juz">${Array.from({length:30},(_,i)=>`<option value="${i+1}"${i+1===st.juz?" selected":""}>${esc(T("juz"))} ${i+1}</option>`).join("")}</select></label>
  <label class="fld">${esc(T("curSurah"))}<select data-y="cs" class="ar">${allSurOpts(juzSurahs(st.juz),curS)}</select></label></div>
  <div class="sblk"><h4>${esc(T("lesson"))} <span class="ar">الدرس</span></h4><div class="sg2">
@@ -1794,7 +1796,7 @@ function sylRow(s,isNew){const y0=s.syl||{dir:"fwd",unit:"page",amt:1,revAmt:0.5
  <div class="sblk"><h4>${esc(T("revision"))} <span class="ar">المراجعة</span></h4><div class="sg2">
  <label class="fld"><span class="flab">${esc(T("curRev"))}<button type="button" class="btn sm" data-mpick="r">${svg("book")}${esc(T("viewMushaf"))}</button></span>${rangeFields("r",surOfJuzs(done.length?done:[]),rp.from,rp.to,true)}</label>
  <div class="fld">${esc(T("nextRev"))}<div class="prev" data-pv="rev">—</div></div>
- <label class="fld">${esc(T("revDaily"))}<select data-y="rev">${revOpts(y.revAmt)}</select></label></div></div>
+ <label class="fld">${esc(T("revDaily"))}<select data-y="rev">${revOpts(y.revAmt)}</select></label><label class="fld">${esc(T("revOrder"))}<select data-y="rd"><option value="fwd"${rdOf(y)==="fwd"?" selected":""}>${esc(T("dirFwd"))}</option><option value="rev"${rdOf(y)!=="fwd"?" selected":""}>${esc(T("dirRev"))}</option></select></label></div></div>
  <div class="sj" data-manual="${st.doneManual?1:""}"><span class="note">${esc(T("doneJuz"))} <small>(${esc(T(st.doneManual?"manualDone":"autoDone"))})</small></span><div class="jz">${Array.from({length:30},(_,i)=>`<button data-dj="${i+1}" class="${done.includes(i+1)?"on":""}">${i+1}</button>`).join("")}</div>${isNew?`<button class="btn pri" data-addstu>${esc(T("addStu"))}</button>`:`<button class="btn sm pri" data-ysave>${esc(T("save"))}</button>`}</div>${isNew?"":!s.syl?`<div class="sacts"><button class="btn sm danger" data-rmstu="${esc(s.id)}">${esc(T("rmStu"))}</button></div>`:`<div class="sacts"><button class="btn sm danger" data-rmstu="${esc(s.id)}">${esc(T("rmStu"))}</button><button class="btn sm" data-sylpdf="${esc(s.id)}">${svg("pdf")}${esc(T("sylPdf"))}</button><button class="btn sm" data-sylsend="${esc(s.id)}">${svg("wa")}${esc(T("sylSend"))}</button><button class="btn sm" data-prog="${esc(s.id)}:week">${svg("wa")}${esc(T("progWeek"))}</button><button class="btn sm" data-prog="${esc(s.id)}:month">${svg("wa")}${esc(T("progMonth"))}</button></div>`}</div>`}
 
 /* view the mushaf from a syllabus card and pick a range by tapping the first and last ayah */
@@ -1813,12 +1815,15 @@ function applyPick(card,k,a,b){const set=(x,v)=>{const e=card.querySelector(`[da
 /* read a syllabus card into {syl, st} without saving */
 function readSyl(card,prev){const g=k=>card.querySelector(`[data-y="${k}"]`)?.value??"",dir=g("dir"),juz=+g("juz");
  const done=[...card.querySelectorAll("[data-dj].on")].map(b=>+b.dataset.dj).filter(j=>j!==juz);
- const syl={dir,unit:"page",amt:+g("amt")||1,revAmt:+g("rev")||0.5},sq=seq(juz,dir);
+ let syl={dir,unit:"page",amt:+g("amt")||1,revAmt:+g("rev")||0.5,revDir:g("rd")==="rev"?"rev":"fwd"},sq=seq(juz,dir);
  const pick=(p,j)=>{const fs=+g(p+"fs"),ts=+g(p+"ts");if(!fs)return[null,null];const jj=j??juzOf(Q.S[fs][0]);const bf=j?ayBounds(j,fs):[1,Q.S[fs][1]],bt=ts?(j?ayBounds(j,ts):[1,Q.S[ts][1]]):bf;
   const fa=Math.min(Math.max(+g(p+"fa")||bf[0],bf[0]),bf[1]),f=idOf(fs,fa);if(!ts)return[f,null];const ta=Math.min(Math.max(+g(p+"ta")||bt[1],bt[0]),bt[1]);return[f,idOf(ts,ta)]};
- const[lf,lt]=pick("l",juz),ia=lf?sq.indexOf(lf):-1,ib=lt?sq.indexOf(lt):-1,idx=ia>=0?ia:0;
+ const[lf,lt]=pick("l",juz);
+ /* an ascending student whose lesson runs forward across two surahs reads this juz in mushaf order */
+ if(dir==="rev"&&lf&&lt&&lt>lf&&sa(lf)[0]!==sa(lt)[0]&&sq.indexOf(lt)<sq.indexOf(lf)){syl.dir="revm";sq=seq(juz,"revm");const sel=card.querySelector('[data-y="dir"]');if(sel)sel.value="revm"}
+ const ia=lf?sq.indexOf(lf):-1,ib=lt?sq.indexOf(lt):-1,idx=ia>=0?ia:0;
  const manual=!!card.querySelector(".sj")?.dataset.manual,st={juz,idx,done:manual?done:autoDone(dir,juz),doneManual:manual,testDue:prev&&prev.juz===juz?!!prev.testDue:false,rv:{pos:0}};if(ia>=0&&ib>=ia)st.ov={a:ia,b:ib};
- if(st.done.length){const ids=revIds(st.done),[rf,rt]=pick("r"),ra=rf?ids.indexOf(rf):-1,rb=rt?ids.indexOf(rt):-1;if(ra>=0){st.rv={pos:ra};if(rb>=ra)st.rv.ov={a:ra,b:rb}}else if(prev&&prev.rv&&prev.rv.pos!=null&&prev.rv.pos<ids.length)st.rv={pos:prev.rv.pos}}
+ if(st.done.length){const ids=revIds(st.done,rdOf(syl)),[rf,rt]=pick("r"),ra=rf?ids.indexOf(rf):-1,rb=rt?ids.indexOf(rt):-1;if(ra>=0){st.rv={pos:ra};if(rb>=ra)st.rv.ov={a:ra,b:rb}}else if(prev&&prev.rv&&prev.rv.pos!=null&&prev.rv.pos<ids.length)st.rv={pos:prev.rv.pos}}
  return{syl,st}}
 function previewSyl(card){const s=stuById(card.dataset.syl)||{},R=readSyl(card,s.st),stu={syl:R.syl,st:clone(R.st)};
  const lp=planLesson(stu),pvL=card.querySelector('[data-pv="les"]'),pvR=card.querySelector('[data-pv="rev"]');
@@ -2153,8 +2158,9 @@ document.addEventListener("change",e=>{const el=e.target;
  if(tr&&el.dataset.f){editRange(tr.dataset.sid,el.closest("td[data-k]").dataset.k,el.dataset.f,el.value);return}
  const sy=el.closest("[data-syl]");
  if(sy&&el.dataset.y){const k=el.dataset.y,dir=sy.querySelector('[data-y="dir"]').value;let juz=+sy.querySelector('[data-y="juz"]').value;
-  if(k==="dir"){juz=dir==="rev"?30:1;sy.querySelector('[data-y="juz"]').value=juz;resetLessonFields(sy,dir,juz);setDone(sy,autoDone(dir,juz))}
-  else if(k==="juz"){resetLessonFields(sy,dir,juz,dir==="rev"?seq(juz,dir)[0]:null);setDone(sy,autoDone(dir,juz))}
+  if(k==="dir"&&isAsc(dir)&&isAsc(sy.dataset.pd)){sy.dataset.pd=dir;const f=sy.querySelector('[data-y="lfs"]'),fa=sy.querySelector('[data-y="lfa"]');if(f&&f.value)resetLessonFields(sy,dir,juz,idOf(+f.value,+fa.value||1))}
+  else if(k==="dir"){sy.dataset.pd=dir;juz=isAsc(dir)?30:1;sy.querySelector('[data-y="juz"]').value=juz;resetLessonFields(sy,dir,juz);setDone(sy,autoDone(dir,juz))}
+  else if(k==="juz"){resetLessonFields(sy,dir,juz,isAsc(dir)?seq(juz,dir)[0]:null);setDone(sy,autoDone(dir,juz))}
   else if(k==="cs"){resetLessonFields(sy,dir,juz,idOf(+el.value,ayBounds(juz,+el.value)[0]))}
   else if(k==="lfs"){const v=+el.value;sy.querySelector('[data-y="lfa"]').value=ayBounds(juz,v)[0];sy.querySelector('[data-y="cs"]').value=v}
   else if(k==="lts"){sy.querySelector('[data-y="lta"]').value=ayBounds(juz,+el.value)[1]}
