@@ -391,7 +391,7 @@ table.grid{border-collapse:collapse;width:100%}
 @media(min-width:901px){#v-dash .kpis,#v-home .kpis{grid-template-columns:repeat(4,1fr)}}
 .stat b small{font-size:.55em;color:var(--mut);font-weight:600}
 .stat .kbar{display:block;height:4px;border-radius:9px;background:#efe7d6;margin-top:6px;overflow:hidden}.stat .kbar i{display:block;height:100%;background:var(--gold)}
-@media(min-width:901px){#v-sheet .stats{grid-template-columns:repeat(8,1fr)}}
+@media(min-width:901px){#v-sheet .stats{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(min-width:1600px){#v-sheet .stats{grid-template-columns:repeat(8,minmax(0,1fr))}}
 
 /* Arabic: Amiri everywhere (the Quran text keeps Amiri Quran) */
 [dir=rtl] :is(h1,h2,h3,h4,b,strong,span,div,p,td,th,label,small,button,input,select,option,textarea,a,summary,li,i):not(.ptext):not(.basm):not(.ae):not(.qtext):not(.ptext *):not(.qtext *){font-family:Amiri,Figtree,serif}
@@ -772,6 +772,8 @@ table.days .badge{margin-inline-start:6px}.badge.ok{background:#e5f5ec;color:#1f
 .paper.sylall .ptab{font-size:11.5px}.paper.sylall .ptab td,.paper.sylall .ptab th{padding:4px 5px}
 .recheck{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 14px;margin:0 0 12px;border-radius:12px;background:#eef3fc;border:1px solid #c9d8f2;color:#1f3f7a}.recheck svg{width:22px;height:22px;flex:none}.recheck div{flex:1 1 260px}.recheck b{display:block}.recheck small{color:#4a5f86}
 .friday{text-align:center;padding:40px 20px;margin-bottom:14px;background:linear-gradient(180deg,#fbf7ee,#fff);border:1px solid #efe3c4}.friday .fri-ic svg{width:44px;height:44px;color:#a8822a}.friday h2{margin:8px 0 4px;color:#7a1628}.friday p{color:#5a4632;margin:0}
+
+#v-sheet .stats .stat{min-width:0}#v-sheet .stats .stat span,#v-sheet .stats .stat small,#v-sheet .stats .stat label{overflow-wrap:anywhere}
 
 #gate{position:fixed;inset:0;z-index:9999;overflow:auto;background:#f6f1e7;font-family:Figtree,Amiri,system-ui,sans-serif;color:#2a1d17}
 #gate.hide{display:none}
