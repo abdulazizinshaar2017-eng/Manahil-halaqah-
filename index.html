@@ -733,8 +733,7 @@ html,body,main{background:#fff}
 .hzrow .fld{min-width:240px}.hzprog{flex:1 1 300px}
 .sylc.hz-on{border-color:#c9a13b;box-shadow:inset 4px 0 0 #c9a13b}
 .sylc.hz-on .hzrow{background:linear-gradient(90deg,#fff6dc,#fffdf6);border-color:#e6cf91}
-.sylc.hz-on [data-y="juz"],.sylc.hz-on [data-y="cs"]{opacity:.45;pointer-events:none}
-.sylc.hz-on .sblk.les{display:none}
+
 .mprog{font-size:13px}.mp-t{display:flex;justify-content:space-between;gap:10px;margin-bottom:5px}.mp-t span{color:var(--mut)}
 .mp-bar{position:relative;height:12px;border-radius:999px;background:#eee6d6;overflow:visible}
 .mp-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#2f6b4f,#4f9a73);transition:width .6s}
@@ -927,7 +926,7 @@ const I18N = {
   sPresent:["Present this session","حاضر في هذه الفترة"], sAbsent:["Absent","غائب"], sLes:["Lessons cleared","دروس مُجازة"], sRep:["To repeat","للإعادة"], sDue:["Juz tests due","اختبارات مستحقة"], sPerf:["Class performance","أداء الحلقة"],
   // syllabus
   sylTitle:["Student syllabus","منهج الطلاب"], sylSub:["Set each student's daily portion. The system then plans lesson, connection and revision every day.","حدّد المقرر اليومي لكل طالب، ثم يخطط النظام الدرس والربط والمراجعة كل يوم تلقائيًا."],
-  direction:["Order","الاتجاه"], dirFwd:["Descending — Al-Baqara → An-Naas (each juz in mushaf order)","تنازلي: من البقرة إلى الناس (كل جزء بترتيب المصحف)"], dirRev:["Ascending — An-Naas → Al-Baqara (surahs reversed in each juz)","تصاعدي: من الناس إلى البقرة (السور معكوسة في كل جزء)"], dirRevM:["Ascending — An-Naas → Al-Baqara (each juz in mushaf order)","تصاعدي: من الناس إلى البقرة (كل جزء بترتيب المصحف)"], hzStatus:["Quran status","حالة الحفظ"], hzMem:["Memorising — in progress","في مرحلة الحفظ"], hzComp:["Hafidh-revising (completed the Quran)","حافظ — في المراجعة (أتمّ القرآن)"], hzBadge:["⚑ Hafidh-revising","⚑ حافظ — مراجعة"], hzDone:["Completed the whole Quran","أتمّ حفظ القرآن كاملًا"], mpMem:["{d} of 30 juz memorised","حفظ {d} من 30 جزءًا"], mpLeft:["{l} juz left · ≈{pg} pages","المتبقي {l} جزء · نحو {pg} صفحة"], hzNoLes:["Hafidh — no new lesson","حافظ — لا درس جديد"], hzNoCon:["Hafidh — revision only","حافظ — مراجعة فقط"], memBadge:["⚑ Memorising","⚑ في الحفظ"], hzAuto:["{n} completed the Quran — moved to Hafidh-revising","{n} أتمّ حفظ القرآن — نُقل إلى حافظ في المراجعة"], rpT:["Revision cycle {p}% done","دورة المراجعة: أُنجز {p}%"], rpLeft:["≈{l} of {j} juz left in this cycle","المتبقي نحو {l} من {j} جزء في هذه الدورة"], rpMini:["Revision {p}%","المراجعة {p}%"], shfAll:["All","الكل"], shfMem:["Memorising","في الحفظ"], shfHaf:["Hafidh-revising","حفّاظ في المراجعة"], dirFwdR:["Descending — Al-Baqara → An-Naas (last surah of each juz first)","تنازلي: من البقرة إلى الناس (آخر سورة في الجزء أولًا)"], rdFwd:["Descending — Al-Baqara → An-Naas","تنازلي: من البقرة إلى الناس"], rdRev:["Ascending — An-Naas → Al-Baqara","تصاعدي: من الناس إلى البقرة"], revOrder:["Revision order","اتجاه المراجعة"],
+  direction:["Order","الاتجاه"], dirFwd:["Descending — Al-Baqara → An-Naas (each juz in mushaf order)","تنازلي: من البقرة إلى الناس (كل جزء بترتيب المصحف)"], dirRev:["Ascending — An-Naas → Al-Baqara (surahs reversed in each juz)","تصاعدي: من الناس إلى البقرة (السور معكوسة في كل جزء)"], dirRevM:["Ascending — An-Naas → Al-Baqara (each juz in mushaf order)","تصاعدي: من الناس إلى البقرة (كل جزء بترتيب المصحف)"], hzStatus:["Quran status","حالة الحفظ"], hzMem:["Memorising — in progress","في مرحلة الحفظ"], hzComp:["Hafidh-revising (completed the Quran)","حافظ — في المراجعة (أتمّ القرآن)"], hzBadge:["⚑ Hafidh-revising","⚑ حافظ — مراجعة"], hzDone:["Completed the whole Quran","أتمّ حفظ القرآن كاملًا"], mpMem:["{d} of 30 juz memorised","حفظ {d} من 30 جزءًا"], mpLeft:["{l} juz left · ≈{pg} pages","المتبقي {l} جزء · نحو {pg} صفحة"], hzNoLes:["Hafidh — no new lesson","حافظ — لا درس جديد"], hzNoCon:["Hafidh — no connection","حافظ — لا ربط"], memBadge:["⚑ Memorising","⚑ في الحفظ"], hzAuto:["{n} completed the Quran — moved to Hafidh-revising","{n} أتمّ حفظ القرآن — نُقل إلى حافظ في المراجعة"], rpT:["Revision cycle {p}% done","دورة المراجعة: أُنجز {p}%"], rpLeft:["≈{l} of {j} juz left in this cycle","المتبقي نحو {l} من {j} جزء في هذه الدورة"], rpMini:["Revision {p}%","المراجعة {p}%"], shfAll:["All","الكل"], shfMem:["Memorising","في الحفظ"], shfHaf:["Hafidh-revising","حفّاظ في المراجعة"], dirFwdR:["Descending — Al-Baqara → An-Naas (last surah of each juz first)","تنازلي: من البقرة إلى الناس (آخر سورة في الجزء أولًا)"], rdFwd:["Descending — Al-Baqara → An-Naas","تنازلي: من البقرة إلى الناس"], rdRev:["Ascending — An-Naas → Al-Baqara","تصاعدي: من الناس إلى البقرة"], revOrder:["Revision order","اتجاه المراجعة"],
   curJuz:["Current juz","الجزء الحالي"], nextAt:["Next lesson starts at","يبدأ الدرس القادم من"], daily:["Daily lesson","الدرس اليومي"],
   unitAyat:["ayat","آية"], unitPage:["pages","صفحة"], revDaily:["Revision per day","المراجعة اليومية"], doneJuz:["Completed juz","الأجزاء المحفوظة"],
   quarter:["¼ juz","ربع جزء"], half:["½ juz","نصف جزء"], one:["1 juz","جزء"], two:["2 juz","جزآن"],
@@ -1334,7 +1333,7 @@ const SECS=[["les","lesson","الدرس","#2f6b4f"],["con","connection","الر�
 
 /* ================= planning ================= */
 function portionLen(sq,a,syl){if(syl.unit==="page"){let w=0,i=a;while(i<sq.length){w+=1/pageAyat(sq[i]);i++;if(w>=syl.amt-1e-9)break}return Math.max(1,i-a)}return Math.max(1,Math.round(syl.amt||1))}
-function planLesson(stu){const y=stu.syl,st=stu.st;if(!y||!st||y.hafidh||st.finished)return null;if(st.testDue)return{locked:true,juz:st.juz};
+function planLesson(stu){let y=stu.syl,st=stu.st;if(!y||!st)return null;if(isHafidh(stu)){st={...st,testDue:false};if((st.idx||0)>=seq(st.juz||1,y.dir).length)st={...st,juz:hzNextJuz(st.juz||1,y.dir),idx:0,ov:null};stu={...stu,st}}if(st.testDue)return{locked:true,juz:st.juz};
  const sq=seq(st.juz,y.dir),a=Math.min(st.idx||0,sq.length-1),b=st.ov&&st.ov.a===a&&st.ov.b>=a&&st.ov.b<sq.length?st.ov.b:Math.min(a+portionLen(sq,a,y)-1,sq.length-1);return{juz:st.juz,from:sq[a],to:sq[b],a,b}}
 function planConn(stu,lp){if(!stu.syl||!stu.st||isHafidh(stu))return null;const sq=seq(stu.st.juz,stu.syl.dir);
  if(lp&&lp.locked)return{juz:stu.st.juz,from:sq[0],to:sq[sq.length-1]};if(!lp||lp.a<1)return{empty:true,juz:stu.st.juz};return{juz:stu.st.juz,from:sq[0],to:sq[lp.a-1]}}
@@ -1361,6 +1360,7 @@ function revBar(s,mini){const p=revProg(s);if(!p)return"";if(mini)return`<span c
  return`<div class="mprog rvp"><div class="mp-t"><b>${esc(T("rpT",{p:p.pct}))}</b><span>${esc(T("rpLeft",{l:p.left,j:p.juz}))}</span></div><div class="mp-bar"><i style="width:${p.pct}%"></i><em style="left:${p.pct}%">${p.pct}%</em></div></div>`}
 function progBar(s,big){const p=memProg(s);if(!p)return"";const h=isHafidh(s),ar=LANG==="ar",n=x=>Math.round(x*10)/10;
  return`<div class="mprog${h?" hz":""}${big?" big":""}"><div class="mp-t"><b>${h?esc(T("hzDone")):esc(T("mpMem",{d:n(p.done)}))}</b><span>${h?"30/30":esc(T("mpLeft",{l:n(p.left),pg:Math.round(p.left*20)}))}</span></div><div class="mp-bar"><i style="width:${p.pct}%"></i>${h?"":`<em style="left:${p.pct}%">${Math.round(p.pct)}%</em>`}</div></div>`}
+const hzNextJuz=(j,dir)=>nextJuz(j,dir)||(isAsc(dir)?30:1);
 function nextJuz(j,dir){return isAsc(dir)?(j>1?j-1:null):(j<30?j+1:null)}
 const blankSec=()=>({juz:null,from:null,to:null,st:"",mk:{},adj:{ruj:0,fath:0,lahn:0}});
 function recFor(sid,force){
@@ -1399,8 +1399,8 @@ function setStatus(sid,k,stv){
  if(stu&&stu.syl&&stu.st){const st=stu.st;
   if(k==="les"){
    if(x.st==="ok"&&!x.adv&&x.juz===st.juz&&!st.testDue){const sq=seq(st.juz,stu.syl.dir),i1=sq.indexOf(x.from),i2=sq.indexOf(x.to);
-    if(i1>=0&&i2>=i1&&i1<=(st.idx||0)+0&&i2>=(st.idx||0)){x.adv={from:st.idx||0,to:i2+1,n:i2-i1+1};st.idx=i2+1;if(st.idx>=sq.length){st.testDue=true;x.adv.due=1}saveStu(stu)}}
-   else if(x.st!=="ok"&&x.adv){if((st.idx||0)===x.adv.to){st.idx=x.adv.from;if(x.adv.due)st.testDue=false;saveStu(stu)}delete x.adv}
+    if(i1>=0&&i2>=i1&&i1<=(st.idx||0)+0&&i2>=(st.idx||0)){x.adv={from:st.idx||0,to:i2+1,n:i2-i1+1};st.idx=i2+1;if(st.idx>=sq.length){if(isHafidh(stu)){x.adv.hj=st.juz;st.juz=hzNextJuz(st.juz,stu.syl.dir);st.idx=0}else{st.testDue=true;x.adv.due=1}}saveStu(stu)}}
+   else if(x.st!=="ok"&&x.adv){if(x.adv.hj&&st.idx===0){st.juz=x.adv.hj;st.idx=x.adv.from;saveStu(stu)}else if((st.idx||0)===x.adv.to){st.idx=x.adv.from;if(x.adv.due)st.testDue=false;saveStu(stu)}delete x.adv}
    x.n=x.st==="ok"?secIds(x,stu.syl.dir).length:0}
   if(k==="rev"){
    if(x.st==="ok"&&!x.adv&&x.auto){x.adv={rv:clone(st.rv)||{pos:0}};advRev(stu);saveStu(stu)}
@@ -1487,7 +1487,7 @@ function rowHtml(s){const r=RECS[s.id]||recFor(s.id),p=perf(r);
 function surOpts(j,sel,blank){return(blank?`<option value="">${esc(T("pickSurah"))}</option>`:"")+juzSurahs(j).map(x=>`<option value="${x}"${x===sel?" selected":""}>${esc(sName(x))}</option>`).join("")}
 function secCell(s,r,k){const x=r[k];
  if(k==="les"&&x.hold&&!x.from)return`<td class="cell"><div class="lock hold">${esc(T("holdMsg",{d:fmtDate(x.hold,LANG,{weekday:"short",day:"numeric",month:"short"})}))}</div><div class="ctl"><button class="btn sm" data-unhold="${esc(s.id)}">${esc(T("holdGive"))}</button></div></td>`;
- if((k==="les"||k==="con")&&isHafidh(s)&&!x.from)return`<td class="cell"><div class="hzcell">${svg("ok")}<span>${esc(T(k==="les"?"hzNoLes":"hzNoCon"))}</span></div></td>`;
+ if(k==="con"&&isHafidh(s)&&!x.from)return`<td class="cell"><div class="hzcell">${svg("ok")}<span>${esc(T(k==="les"?"hzNoLes":"hzNoCon"))}</span></div></td>`;
  if(k==="les"&&x.locked)return`<td class="cell"><div class="lock">${esc(T("lockMsg",{j:x.juz}))}</div><div class="ctl"><button class="btn sm gold" data-test="${esc(s.id)}">${svg("test")}${esc(T(openExamFor(s.id)?"openTest":"startTest"))}</button></div></td>`;
  const j=x.juz||(x.from?juzOf(x.from):(s.st?.juz||30));
  const[fs,fa]=x.from?sa(x.from):[juzSurahs(j)[0],""],[ts,ta]=x.to?sa(x.to):[fs,""];const c=cnt(x);
@@ -2000,7 +2000,7 @@ function readSyl(card,prev){const g=k=>card.querySelector(`[data-y="${k}"]`)?.va
  const ia=lf?sq.indexOf(lf):-1,ib=lt?sq.indexOf(lt):-1,idx=ia>=0?ia:0;
  const pa=+g("pa")||0,pb=+g("pb")||pa;if(pa)syl.prior=[Math.min(pa,pb),Math.max(pa,pb)];const manual=!!card.querySelector(".sj")?.dataset.manual,st={juz,idx,done:manual?done:withPrior(autoDone(dir,juz),syl,juz),doneManual:manual,testDue:prev&&prev.juz===juz?!!prev.testDue:false,rv:{pos:0}};if(ia>=0&&ib>=ia)st.ov={a:ia,b:ib};
  if(!syl.hafidh&&st.done.length>=30){syl.hafidh=true;const hs=card.querySelector('[data-y="hz"]');if(hs&&hs.value!=="1"){hs.value="1";card.classList.add("hz-on");toast(T("hzAuto",{n:stuById(card.dataset.syl)?.name||""}))}}
- if(syl.hafidh){st.done=ALLJ.slice();st.doneManual=true;st.testDue=false;delete st.ov}
+ if(syl.hafidh){st.done=ALLJ.slice();st.doneManual=true;st.testDue=false}
  if(st.done.length){const ids=revIds(st.done,rdOf(syl)),[rf,rt]=pick("r"),ra=rf?ids.indexOf(rf):-1,rb=rt?ids.indexOf(rt):-1;if(ra>=0){st.rv={pos:ra};if(rb>=ra)st.rv.ov={a:ra,b:rb}}else if(prev&&prev.rv&&prev.rv.pos!=null&&prev.rv.pos<ids.length)st.rv={pos:prev.rv.pos}}
  return{syl,st}}
 function previewSyl(card){const s=stuById(card.dataset.syl)||{},R=readSyl(card,s.st),stu={syl:R.syl,st:clone(R.st)};
